@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
@@ -32,6 +33,18 @@ RE_URL_PORT = re.compile(r"https?://[^\s/:]+:(\d{2,5})")
 RE_PASSWORD = re.compile(r"server\s+password\s+(\S+)", re.IGNORECASE)
 
 # 名字或价格都能判断免费；价格是计费口径，比营销文案可靠
+KNOWN_FREE = (
+    "big-pickle",
+    "deepseek-v4.1-flash-free",
+    "glm-5.3-flash-free",
+    "deepseek-v4-flash-free",
+    "mimo-v2.5-free",
+    "nemotron-3-ultra-free",
+    "laguna-s-2.1-free",
+    "longcat-2.0-free",
+    "north-mini-code-free",
+)
+
 FREE_HINTS = (
     "-free",
     "_free",
@@ -201,16 +214,23 @@ class Opencode:
             return 0, str(exc)
 
     def health(self) -> bool:
-        code, _ = self.request("GET", "/global/health", timeout=3)
-        return 200 <= code < 300
+        # 2.4.x 没有 /global/health，请求它会拿到 SPA 的 200 HTML，等于永远健康。
+        # 用 /api/model 判断：能返回 JSON 才算真的起来了。
+        code, text = self.request("GET", "/api/model", timeout=5)
+        return code == 200 and text.strip().startswith("{")
 
     # ---------------------------------------------------------------- 模型
 
     def models(self) -> List[Dict[str, Any]]:
         if not self.ensure():
             return []
-        code, text = self.request("GET", "/api/model", timeout=20)
-        if code != 200:
+        text = ""
+        for _ in range(4):
+            code, text = self.request("GET", "/api/model", timeout=20)
+            if code == 200 and '"data":[]' not in text.replace(" ", ""):
+                break
+            time.sleep(1.2)
+        if not text:
             return []
         try:
             root = json.loads(text)
@@ -240,7 +260,12 @@ class Opencode:
                     "free": self._is_free(it, str(mid)),
                 }
             )
-        # 免费优先，名字稳定的排前面
+        if not out:
+            # 清单还没拉到（首次启动要联网）也要可用：用已知免费模型兜底
+            out = [
+                {"id": mid, "providerId": "opencode", "name": mid, "free": True}
+                for mid in KNOWN_FREE
+            ]
         out.sort(key=lambda m: (not m["free"], m["name"].lower()))
         return out
 
@@ -310,55 +335,126 @@ class Opencode:
     ) -> Dict[str, Any]:
         """跑完一轮，边跑边回调。
 
-        on_delta(kind, chunk)：kind 为 text / reasoning。
-        返回 {text, reasoning, tools, usage, error}
+        正文只能从 SSE 拿：会话快照（GET /api/session/{id}）只有 tokens/outcome，
+        不含消息内容。事件名在 2.4.4 上实测为 session.text.delta / reasoning.delta。
         """
         if not self.ensure():
             return {"error": self._last_error or "opencode 没起来"}
 
-        sid = self.create_session(model_id, provider_id, text[:24] or "新对话")
-        self.prompt(sid, text)
-
-        seen_text = 0
-        seen_reason = 0
         result = {"text": "", "reasoning": "", "tools": [], "usage": {}, "error": ""}
-        idle_hits = 0
-        deadline = time.time() + timeout
+        sid = self.create_session(model_id, provider_id, text[:24] or "新对话")
 
-        while time.time() < deadline:
-            if should_stop():
-                self.request("POST", "/api/session/%s/abort" % sid, timeout=10)
-                result["error"] = "已停止"
-                break
-            snap = self.session(sid)
-            text_now, reason_now, tools, done = _extract(snap)
-            if len(text_now) > seen_text:
-                on_delta("text", text_now[seen_text:])
-                seen_text = len(text_now)
-            if len(reason_now) > seen_reason:
-                on_delta("reasoning", reason_now[seen_reason:])
-                seen_reason = len(reason_now)
-            result["text"] = text_now
-            result["reasoning"] = reason_now
-            result["tools"] = tools
-            usage = _find_usage(snap)
-            if usage:
-                result["usage"] = usage
-            err = _find_error(snap)
-            if err:
-                result["error"] = err
-                break
-            if done:
-                idle_hits += 1
-                if idle_hits >= 2:
+        q = queue.Queue()  # type: queue.Queue
+        stop_sse = threading.Event()
+        threading.Thread(
+            target=self._subscribe, args=(sid, q, stop_sse), daemon=True
+        ).start()
+        # 等订阅建立，否则可能漏掉首个 delta
+        time.sleep(0.35)
+
+        self.prompt(sid, text)
+        deadline = time.time() + timeout
+        aborted = False
+
+        try:
+            while time.time() < deadline:
+                if should_stop() and not aborted:
+                    aborted = True
+                    for path in ("/api/session/%s/abort" % sid, "/api/session/%s/cancel" % sid):
+                        code, _ = self.request("POST", path, timeout=8)
+                        if 200 <= code < 300:
+                            break
+                    result["error"] = "已停止"
+                    break
+                try:
+                    ev = q.get(timeout=1.0)
+                except queue.Empty:
+                    continue
+                etype = str(ev.get("type") or ev.get("event") or "")
+                data = ev.get("data") if isinstance(ev.get("data"), dict) else {}
+
+                if etype.endswith("text.delta"):
+                    chunk = data.get("delta") or data.get("text") or ""
+                    if chunk:
+                        result["text"] += chunk
+                        on_delta("text", chunk)
+                elif "reasoning.delta" in etype or "thinking.delta" in etype:
+                    chunk = data.get("delta") or data.get("text") or ""
+                    if chunk:
+                        result["reasoning"] += chunk
+                        on_delta("reasoning", chunk)
+                elif "tool" in etype and ("started" in etype or "updated" in etype or "ended" in etype):
+                    name = data.get("tool") or data.get("name") or ""
+                    if name:
+                        status = etype.rsplit(".", 1)[-1]
+                        existing = next((t for t in result["tools"] if t.get("name") == name and t.get("status") != "ended"), None)
+                        if existing and status != "started":
+                            existing["status"] = status
+                            out = data.get("output")
+                            if isinstance(out, str):
+                                existing["output"] = out[:2000]
+                        else:
+                            result["tools"].append(
+                                {"name": str(name), "status": status, "output": str(data.get("output") or "")[:2000]}
+                            )
+                elif "usage" in etype:
+                    tokens = data.get("tokens") if isinstance(data.get("tokens"), dict) else data
+                    try:
+                        inp = int(tokens.get("input") or 0)
+                        out = int(tokens.get("output") or 0)
+                        reason = int(tokens.get("reasoning") or 0)
+                        if inp or out or reason:
+                            result["usage"] = {
+                                "input": inp,
+                                "output": out,
+                                "reasoning": reason,
+                                "total": inp + out + reason,
+                            }
+                    except Exception:
+                        pass
+                elif etype.endswith("execution.failed") or etype.endswith("session.error"):
+                    err = data.get("error") or data.get("message") or "执行失败"
+                    if isinstance(err, dict):
+                        err = err.get("message") or err.get("name") or "执行失败"
+                    result["error"] = str(err)[:400]
+                    break
+                elif etype.endswith("execution.aborted"):
+                    result["error"] = "已停止"
+                    break
+                elif etype.endswith("execution.succeeded") or etype.endswith("session.idle"):
                     break
             else:
-                idle_hits = 0
-            time.sleep(0.7)
-        else:
-            result["error"] = "等回复超时（%.0f 秒）" % timeout
+                result["error"] = "等回复超时（%.0f 秒）" % timeout
+        finally:
+            stop_sse.set()
 
         return result
+
+    def _subscribe(self, sid: str, q: "queue.Queue", stop: threading.Event) -> None:
+        req = urllib.request.Request(self.base_url() + "/api/event")
+        auth = self._auth()
+        if auth:
+            req.add_header("Authorization", auth)
+        req.add_header("Accept", "text/event-stream")
+        try:
+            with urllib.request.urlopen(req, timeout=900) as resp:
+                for raw in resp:
+                    if stop.is_set():
+                        break
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    try:
+                        obj = json.loads(line[5:].strip())
+                    except Exception:
+                        continue
+                    data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+                    sid_in = data.get("sessionID")
+                    if sid_in and sid_in != sid:
+                        continue
+                    q.put(obj)
+        except Exception:
+            return
 
 
 # ---------------------------------------------------------------- 快照解析

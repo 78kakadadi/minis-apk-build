@@ -25,7 +25,7 @@ from . import config, providers, remote, store
 from .opencode import Opencode
 
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 
 class Hub:
