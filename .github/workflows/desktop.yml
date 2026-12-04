@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSION: "1.0.0"
+  VERSION: "1.1.0"
 
 jobs:
   build:
@@ -68,29 +68,31 @@ jobs:
             arch="$1"; shift
             for url in "$@"; do
               echo "尝试 $arch: $url"
-              if curl -fL --retry 2 --retry-delay 2 -o /tmp/oc/$arch.zip "$url"; then
-                if unzip -o -q /tmp/oc/$arch.zip -d /tmp/oc/$arch 2>/dev/null; then
-                  bin=$(find /tmp/oc/$arch -type f -name "opencode*" | head -1)
-                  if [ -n "$bin" ]; then
-                    chmod +x "$bin"
-                    if head -c 4 "$bin" | grep -q ELF; then
-                      mv "$bin" /tmp/oc/opencode-$arch
-                      echo "拿到 $arch：$(ls -lh /tmp/oc/opencode-$arch | awk '{print $5}')"
-                      return 0
-                    fi
-                  fi
-                fi
+              rm -rf "/tmp/oc/$arch"; mkdir -p "/tmp/oc/$arch"
+              case "$url" in
+                *.tar.gz) curl -fL --retry 2 --retry-delay 2 -o "/tmp/oc/$arch.pkg" "$url" \
+                            && tar -xzf "/tmp/oc/$arch.pkg" -C "/tmp/oc/$arch" ;;
+                *.zip)    curl -fL --retry 2 --retry-delay 2 -o "/tmp/oc/$arch.pkg" "$url" \
+                            && unzip -o -q "/tmp/oc/$arch.pkg" -d "/tmp/oc/$arch" ;;
+                *)        continue ;;
+              esac || continue
+              bin=$(find "/tmp/oc/$arch" -type f -name "opencode" | head -1)
+              if [ -n "$bin" ] && head -c 4 "$bin" | grep -q ELF; then
+                chmod +x "$bin"
+                mv "$bin" "/tmp/oc/opencode-$arch"
+                echo "拿到 $arch：$(ls -lh "/tmp/oc/opencode-$arch" | awk '{print $5}')"
+                return 0
               fi
             done
             echo "::warning::没有取到 $arch 的 opencode，包里不带二进制"
             return 0
           }
           fetch amd64 \
-            "https://github.com/sst/opencode/releases/download/v2.3.2/opencode-linux-x64.zip" \
-            "https://github.com/sst/opencode/releases/latest/download/opencode-linux-x64.zip"
+            "https://github.com/sst/opencode/releases/download/v2.4.4/opencode-linux-x64.tar.gz" \
+            "https://github.com/sst/opencode/releases/latest/download/opencode-linux-x64.tar.gz"
           fetch arm64 \
-            "https://github.com/sst/opencode/releases/download/v2.3.2/opencode-linux-arm64.zip" \
-            "https://github.com/sst/opencode/releases/latest/download/opencode-linux-arm64.zip"
+            "https://github.com/sst/opencode/releases/download/v2.4.4/opencode-linux-arm64.tar.gz" \
+            "https://github.com/sst/opencode/releases/latest/download/opencode-linux-arm64.tar.gz"
           ls -lh /tmp/oc || true
 
       - name: 打包两个架构
