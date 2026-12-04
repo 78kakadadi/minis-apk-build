@@ -166,6 +166,19 @@ object KeyPoolRegistry {
 
     fun availableCount(): Int = pool.availableCount(KeyPoolConfig.PROVIDER)
 
+    /** 当前实际在用的 Key id（没选过则为空）。 */
+    fun lastPickedId(): String = pool.lastPickedId
+
+    /** 当前实际在用的 Key 的备注（没选过则为空）。UI 用它证明「真的切换了」。 */
+    fun lastPickedLabel(): String {
+        val id = pool.lastPickedId
+        if (id.isBlank()) return ""
+        val cfg = store?.load()
+        return cfg?.keys?.firstOrNull { it.id == id }?.label?.ifBlank { id } ?: id
+    }
+
+    fun lastPickedAt(): Long = pool.lastPickedAt
+
     fun keyState(keyId: String): KeyState = pool.state(keyId)
 
     fun masked(keyId: String): String = store?.maskedTail(keyId).orEmpty()

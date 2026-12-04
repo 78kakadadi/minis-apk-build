@@ -48,11 +48,16 @@ fun TokenHeatmapScreen(
 ) {
     val today = remember { LocalDate.now() }
     val context = androidx.compose.ui.platform.LocalContext.current
-    remember(context) { pro.openminis.app.ext.usage.UsageCenter.ensureInit(context) }
+    // 必须在第一次组合就算完：历史事件读进来之前算出的 columns 全是空的，
+    // 而 columns 是 remember(version) 的，后续不会自己重算。
+    remember(context) { pro.openminis.app.ext.usage.UsageCenter.init(context) }
     val heatmap = remember { UsageCenter.heatmap() }
     // 聚合结果是普通对象，用版本号触发重组
     var version by remember { mutableStateOf(0) }
     var range by remember { mutableStateOf(TokenHeatmap.Range.ALL) }
+
+    // 初始化发生在组合中，首帧之后补一次版本号，确保拿到的是载入后的数据
+    LaunchedEffect(Unit) { version += 1 }
 
     val buckets = remember(version, range) { heatmap.rangeBuckets(range, today) }
     // Canvas 只关心每天的 token 数，这里把 DayBucket 投影成 Long，避免 UI 层持有聚合对象
@@ -99,7 +104,7 @@ fun TokenHeatmapScreen(
         ) {
             ExtCard(
                 title = "近 26 周",
-                subtitle = "免费通道与群聊成员的真实调用用量，逐次记账",
+                subtitle = "最近的数据在最右侧（已自动滚动到最新）。免费通道与群聊用量都计入。",
             ) {
                 HeatmapCanvas(columns = columns)
                 Spacer(Modifier.height(10.dp))
@@ -148,6 +153,13 @@ fun TokenHeatmapScreen(
                             .format(java.util.Date(it))
                     } ?: "—",
                 )
+                Spacer(Modifier.height(6.dp))
+                // 诊断行：数据为空时，用户能一眼看出是「没调用」还是「写盘失败」
+                ExtRow("已记账事件", UsageCenter.recordedEvents.toString(), mono = true)
+                ExtRow("存储文件", UsageCenter.storageInfo(), mono = true)
+                if (UsageCenter.droppedEvents > 0) {
+                    ExtRow("写入失败", "${UsageCenter.droppedEvents} 条", valueColor = androidx.compose.ui.graphics.Color(0xFFFF453A))
+                }
             }
 
             ExtCard(

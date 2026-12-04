@@ -55,15 +55,10 @@ private val POOL_WARN = Color(0xFFFF9F0A)
 private val POOL_ERR = Color(0xFFFF453A)
 
 /**
- * API Key 号池：**一个上游地址 + 多把 Key**。
+ * API Key 号池：**一个接口地址 + 多把 Key，哪把不能用就自动换下一把**。
  *
- * 页面上所有操作都先落在内存里的 [KeyPoolConfig]，点「保存并启用」才写入磁盘
- * 并重建网关。这样用户改地址、加 Key、调权重时不会每敲一个字就重启一次服务，
- * 也避免了「改了一半就生效」的中间状态。
- *
- * 为什么需要「默认模型」：号池转发时会把请求里的 model 换成这个值。免费通道
- * 降级过来时带的是 `deepseek-v4.1-flash-free` 这种名字，你的中转站大概率不认识；
- * 留空则原样透传，适合「号池本身就是多 key 的同一家」的用法。
+ * 页面刻意只保留三件事：填地址、贴 Key、看状态。权重、默认模型这些
+ * 不参与「能不能用」的概念收进「高级」，免得把主流程淹掉。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,8 +74,8 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
     var baseUrl by remember { mutableStateOf(config.baseUrl) }
     var defaultModel by remember { mutableStateOf(config.defaultModel) }
     var enabled by remember { mutableStateOf(store.enabled) }
+    var advanced by remember { mutableStateOf(false) }
 
-    // 新增但尚未保存的明文 Key：保存时一起写进加密区
     val pendingSecrets = remember { mutableStateMapOf<String, String>() }
     var removedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var dirty by remember { mutableStateOf(false) }
@@ -88,13 +83,14 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
     var showAdd by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
+    var currentId by remember { mutableStateOf("") }
 
-    // 冷却倒计时需要页面自己刷新，KeyPool 不会发通知
     LaunchedEffect(status) {
         if (status is KeyPoolStatus.Running) {
             while (true) {
                 delay(1000)
                 tick += 1
+                currentId = KeyPoolRegistry.lastPickedId()
             }
         }
     }
@@ -107,7 +103,7 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("API Key 池") },
+                title = { Text("API Key 号池") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -124,14 +120,14 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            StatusCard(status, enabled) { on ->
+            StatusCard(status, enabled, tick) { on ->
                 enabled = on
                 KeyPoolRegistry.setEnabled(on)
             }
 
             ExtCard(
-                title = "上游",
-                subtitle = "一个地址 + 多把 Key。地址填到 /v1 或根路径都可以。",
+                title = "接口地址",
+                subtitle = "所有 Key 共用这一个地址。填到根路径或 /v1 都可以。",
             ) {
                 OutlinedTextField(
                     value = baseUrl,
@@ -139,52 +135,39 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                         baseUrl = it
                         dirty = true
                     },
-                    label = { Text("上游地址") },
+                    label = { Text("Base URL") },
                     placeholder = { Text("https://api.example.com/v1") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = defaultModel,
-                    onValueChange = {
-                        defaultModel = it
-                        dirty = true
-                    },
-                    label = { Text("默认模型（可留空）") },
-                    placeholder = { Text("例如 gpt-4o-mini / glm-4-flash") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "填了默认模型，所有请求都会改用它；留空则原样透传客户端传来的模型名。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             ExtCard(
                 title = "Key（${config.keys.size}）",
-                subtitle = "按权重轮询；某把额度用尽会自动冷却并换下一把",
+                subtitle = "请求时按顺序取一把可用的；某把额度用完或失效，自动换下一把。",
             ) {
                 if (config.keys.isEmpty()) {
                     Text(
-                        text = "还没有 Key。点下面的「添加 Key」，可以一次粘贴多行。",
+                        text = "还没有 Key。点「添加 Key」，支持一次粘贴多行。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                config.keys.forEach { key ->
+                config.keys.forEachIndexed { index, key ->
                     KeyRow(
+                        index = index + 1,
                         key = key,
                         masked = pendingSecrets[key.id]?.let { mask(it) } ?: store.maskedTail(key.id),
                         statusText = keyStatusText(key.id, tick),
+                        isCurrent = currentId == key.id,
                         onToggle = { on ->
-                            apply(config.copy(keys = config.keys.map { if (it.id == key.id) it.copy(enabled = on) else it }))
-                        },
-                        onWeight = { w ->
-                            apply(config.copy(keys = config.keys.map { if (it.id == key.id) it.copy(weight = w) else it }))
+                            apply(
+                                config.copy(
+                                    keys = config.keys.map {
+                                        if (it.id == key.id) it.copy(enabled = on) else it
+                                    },
+                                ),
+                            )
                         },
                         onDelete = {
                             apply(config.copy(keys = config.keys.filterNot { it.id == key.id }))
@@ -193,7 +176,7 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                         onTest = {
                             val secret = pendingSecrets[key.id] ?: store.secret(key.id).orEmpty()
                             scope.launch {
-                                testResult = "测试中…"
+                                testResult = "测试「${key.label}」中…"
                                 val probe = config.copy(
                                     baseUrl = baseUrl,
                                     defaultModel = defaultModel,
@@ -207,32 +190,64 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                 }
 
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { showAdd = true }) { Text("添加 Key") }
                     OutlinedButton(
                         onClick = {
-                            val keys = config.keys
+                            val keys = config.keys.filter { it.enabled }
                             if (keys.isEmpty()) {
-                                testResult = "先添加至少一把 Key"
+                                testResult = "先添加至少一把启用的 Key"
                                 return@OutlinedButton
                             }
-                            val first = keys.first()
-                            val secret = pendingSecrets[first.id] ?: store.secret(first.id).orEmpty()
                             scope.launch {
-                                testResult = "测试中…"
-                                testResult = KeyPoolRegistry.testConnection(
-                                    config.copy(baseUrl = baseUrl, defaultModel = defaultModel),
-                                    first.id,
-                                    secret,
-                                )
+                                testResult = "逐个测试中…"
+                                val lines = mutableListOf<String>()
+                                keys.forEach { k ->
+                                    val secret = pendingSecrets[k.id] ?: store.secret(k.id).orEmpty()
+                                    val r = KeyPoolRegistry.testConnection(
+                                        config.copy(baseUrl = baseUrl, defaultModel = defaultModel),
+                                        k.id,
+                                        secret,
+                                    )
+                                    lines += "${k.label}：$r"
+                                }
+                                testResult = lines.joinToString("\n")
                             }
                         },
-                    ) { Text("测试第一把") }
+                    ) { Text("测试全部") }
                 }
                 testResult?.let {
                     Spacer(Modifier.height(8.dp))
                     ExtCode(it, tint = if (it.contains("正常")) POOL_OK else POOL_WARN)
+                }
+            }
+
+            TextButton(onClick = { advanced = !advanced }) {
+                Text(if (advanced) "收起高级设置" else "高级设置")
+            }
+            if (advanced) {
+                ExtCard(
+                    title = "高级",
+                    subtitle = "不改也能正常用。",
+                ) {
+                    OutlinedTextField(
+                        value = defaultModel,
+                        onValueChange = {
+                            defaultModel = it
+                            dirty = true
+                        },
+                        label = { Text("强制模型（留空则原样透传）") },
+                        placeholder = { Text("例如 gpt-4o-mini") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "只有当中转站不认识客户端传来的模型名时才需要填。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -248,22 +263,20 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                     pendingSecrets.clear()
                     removedIds = emptySet()
                     dirty = false
+                    testResult = "已保存，正在重建网关…"
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(if (dirty) "保存并启用" else "已保存")
             }
 
-            ExtCard(
-                title = "它在什么位置生效",
-                subtitle = null,
-            ) {
-                ExtRow("普通对话", "设置 › 模型 →「API Key 号池」", valueColor = POOL_OK)
-                ExtRow("群聊成员", "群设置 › 来源选「已存 API」", valueColor = POOL_OK)
-                ExtRow("免费通道兜底", "免费额度用尽时自动接手", valueColor = POOL_OK)
+            ExtCard(title = "生效位置", subtitle = null) {
+                ExtRow("模型选择器", "「API Key 号池」分组", valueColor = POOL_OK, labelWidth = 84)
+                ExtRow("群聊成员", "来源选「已存 API」", valueColor = POOL_OK, labelWidth = 84)
+                ExtRow("免费通道兜底", "额度用尽时自动接手", valueColor = POOL_OK, labelWidth = 84)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Key 保存在系统 Keystore 加密的偏好里，日志与界面只显示尾号。",
+                    text = "Key 保存在系统加密存储里，界面与日志只显示尾号。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -298,14 +311,19 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                 }
                 apply(config.copy(keys = existing))
                 showAdd = false
-                if (added > 0) testResult = "已添加 $added 把 Key，记得点「保存并启用」"
+                if (added > 0) testResult = "已添加 $added 把 Key，点「保存并启用」后生效"
             },
         )
     }
 }
 
 @Composable
-private fun StatusCard(status: KeyPoolStatus, enabled: Boolean, onEnabled: (Boolean) -> Unit) {
+private fun StatusCard(
+    status: KeyPoolStatus,
+    enabled: Boolean,
+    tick: Int,
+    onEnabled: (Boolean) -> Unit,
+) {
     ExtCard(title = "状态", subtitle = null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -325,10 +343,10 @@ private fun StatusCard(status: KeyPoolStatus, enabled: Boolean, onEnabled: (Bool
             Spacer(Modifier.width(12.dp))
             Text(
                 text = when (val s = status) {
-                    is KeyPoolStatus.Running -> "${s.keyCount} 把 Key，可用 ${s.available} 把"
+                    is KeyPoolStatus.Running -> "${s.keyCount} 把 Key · 可用 ${s.available}"
                     is KeyPoolStatus.Starting -> s.step
                     is KeyPoolStatus.Error -> s.message
-                    KeyPoolStatus.Off -> "填好地址和 Key 后保存即可"
+                    KeyPoolStatus.Off -> "填好地址和 Key 后保存"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -337,33 +355,53 @@ private fun StatusCard(status: KeyPoolStatus, enabled: Boolean, onEnabled: (Bool
             Switch(checked = enabled, onCheckedChange = onEnabled)
         }
         if (status is KeyPoolStatus.Running) {
-            Spacer(Modifier.height(6.dp))
-            ExtRow("本地地址", status.baseUrl)
-            ExtRow("当前模型", status.model.ifBlank { "（透传）" })
+            Spacer(Modifier.height(8.dp))
+            ExtRow("本地地址", status.baseUrl, mono = true, labelWidth = 72)
+            val current = KeyPoolRegistry.lastPickedLabel()
+            ExtRow(
+                label = "当前使用",
+                value = if (current.isBlank()) "（还没发过请求）" else current,
+                valueColor = if (current.isBlank()) null else POOL_OK,
+                labelWidth = 72,
+            )
+            if (tick >= 0 && KeyPoolRegistry.lastPickedAt() > 0) {
+                ExtRow(
+                    label = "最近切换",
+                    value = formatAgo(System.currentTimeMillis() - KeyPoolRegistry.lastPickedAt()),
+                    labelWidth = 72,
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun KeyRow(
+    index: Int,
     key: PooledKey,
     masked: String,
     statusText: String,
+    isCurrent: Boolean,
     onToggle: (Boolean) -> Unit,
-    onWeight: (Int) -> Unit,
     onDelete: () -> Unit,
     onTest: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = key.label.ifBlank { "Key $index" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    if (isCurrent) {
+                        Spacer(Modifier.width(6.dp))
+                        ExtChip("使用中", POOL_OK)
+                    }
+                }
                 Text(
-                    text = key.label.ifBlank { key.id },
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = "$masked · 权重 ${key.weight} · $statusText",
+                    text = "$masked · $statusText",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -373,18 +411,7 @@ private fun KeyRow(
                 Icon(Icons.Filled.Delete, contentDescription = "删除", tint = POOL_ERR)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            listOf(1, 2, 3).forEach { w ->
-                TextButton(onClick = { onWeight(w) }) {
-                    Text(
-                        text = "权重 $w",
-                        color = if (key.weight == w) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            TextButton(onClick = onTest) { Text("测试") }
-        }
+        TextButton(onClick = onTest) { Text("测试这把") }
     }
 }
 
@@ -419,7 +446,6 @@ private fun AddKeysDialog(onDismiss: () -> Unit, onAdd: (List<String>) -> Unit) 
     )
 }
 
-/** 冷却/健康状态的一行摘要。 */
 private fun keyStatusText(keyId: String, tick: Int): String {
     val s = KeyPoolRegistry.keyState(keyId)
     val now = System.currentTimeMillis()
@@ -431,6 +457,13 @@ private fun keyStatusText(keyId: String, tick: Int): String {
         s.successCount > 0 -> "成功 ${s.successCount} 次"
         else -> "待使用"
     }
+}
+
+private fun formatAgo(ms: Long): String = when {
+    ms < 1000 -> "刚刚"
+    ms < 60_000 -> "${ms / 1000} 秒前"
+    ms < 3_600_000 -> "${ms / 60_000} 分钟前"
+    else -> "${ms / 3_600_000} 小时前"
 }
 
 private fun mask(secret: String): String =

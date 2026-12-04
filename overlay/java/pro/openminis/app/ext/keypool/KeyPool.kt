@@ -74,6 +74,18 @@ class KeyPool(
     /** sessionId → keyId 的粘性绑定。 */
     private val sticky = HashMap<String, String>()
 
+    /**
+     * 最近一次实际选中的 Key。UI 用它回答「现在到底在用哪一把」——
+     * 用户提「某个 Key 不能用要切下一个」时，第一件事就是想看到切换有没有发生。
+     */
+    @Volatile
+    var lastPickedId: String = ""
+        private set
+
+    @Volatile
+    var lastPickedAt: Long = 0L
+        private set
+
     fun addKey(key: PooledKey) {
         require(key.id.isNotBlank()) { "key.id 不能为空" }
         keys[key.id] = key
@@ -123,6 +135,8 @@ class KeyPool(
         // 2) 平滑加权轮询
         val picked = smoothWeightedPick(candidates) ?: return null
         if (sessionId.isNotEmpty()) sticky[sessionId] = picked.id
+        lastPickedId = picked.id
+        lastPickedAt = now
         return picked
     }
 
@@ -144,6 +158,8 @@ class KeyPool(
         if (candidates.isEmpty()) return null
         val picked = smoothWeightedPick(candidates) ?: return null
         if (sessionId.isNotEmpty()) sticky[sessionId] = picked.id
+        lastPickedId = picked.id
+        lastPickedAt = now
         return picked
     }
 

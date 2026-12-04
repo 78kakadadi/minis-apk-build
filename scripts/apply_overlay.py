@@ -164,7 +164,7 @@ def main() -> None:
         "                    icon = Icons.Outlined.Extension,\n"
         "                    iconColor = Color(0xFF007AFF),\n"
         '                    title = "插件",\n'
-        '                    subtitle = "清单校验、包路径防护与可撤销插槽",\n'
+        '                    subtitle = "网页 AI 反代、界面美化、自动更新",\n'
         "                    onClick = onPluginClick,\n"
         "                )\n"
         "                SettingsItem(\n"
@@ -191,6 +191,11 @@ def main() -> None:
         '    const val KEY_POOL = "api_key_pool"\n'
         '    const val GROUP_CHAT = "group_chat"\n'
         '    const val PLUGINS = "plugins"\n'
+        '\n'
+        '    /** 美化插件：带插件 id 打开 HTML 宿主。 */\n'
+        '    const val THEME_WEB = "theme/{pluginId}"\n'
+        '\n'
+        '    fun themeWith(pluginId: String): String = "theme/" + android.net.Uri.encode(pluginId)\n'
         '    const val DISPATCH = "agent_dispatch"',
         "扩展能力路由常量",
         'const val HEATMAP = "token_heatmap"',
@@ -232,6 +237,18 @@ def main() -> None:
         "        composable(Routes.PLUGINS) {\n"
         "            pro.openminis.app.ui.opencode.PluginScreen(\n"
         "                onBack = { navController.safePopBackStack() },\n"
+        "                onOpenTheme = { pid -> navController.safeNavigate(Routes.themeWith(pid)) },\n"
+        "                onOpenSettings = { navController.safeNavigate(Routes.SETTINGS) },\n"
+        "            )\n"
+        "        }\n\n"
+        "        composable(\n"
+        "            route = Routes.THEME_WEB,\n"
+        "            arguments = listOf(navArgument(\"pluginId\") { type = NavType.StringType }),\n"
+        "        ) { entry ->\n"
+        "            pro.openminis.app.ui.opencode.ThemeWebScreen(\n"
+        "                pluginId = entry.arguments?.getString(\"pluginId\").orEmpty(),\n"
+        "                onBack = { navController.safePopBackStack() },\n"
+        "                onOpenSettings = { navController.safeNavigate(Routes.SETTINGS) },\n"
         "            )\n"
         "        }\n\n"
         "        composable(Routes.DISPATCH) {\n"
@@ -654,7 +671,29 @@ def main() -> None:
         "OpencodeAccountScreen(",
     )
 
+    # 33) MinisApp：插件 / 用量 / 免费通道的冷启动。
+    #     三件事都必须在进程启动时做完，不能等用户点进某个页面：
+    #       - 插件：反代插件是供应商，用户可能直接聊天；
+    #       - 用量：热力图要能读到「进页面之前」发生的调用；
+    #       - 免费通道：重启后端口会变，供应商 URL 必须重新写一遍。
+    patch(
+        app_file,
+        "        pro.openminis.app.ext.keypool.KeyPoolRegistry.init(this)\n",
+        "        pro.openminis.app.ext.keypool.KeyPoolRegistry.init(this)\n"
+        "        // 闪退保护：连续异常启动会关掉全部插件\n"
+        "        pro.openminis.app.ext.plugin.PluginCrashGuard.onAppCreate(this)\n"
+        "        // 插件系统：反代插件常驻网关 + 每插件一个 AI 供应商\n"
+        "        pro.openminis.app.ext.plugin.PluginRegistry.init(this)\n"
+        "        // 热力图：启动即准备落盘文件，不等用户打开页面\n"
+        "        pro.openminis.app.ext.usage.UsageCenter.init(this)\n"
+        "        // 免费通道：重启后自动拉起，并刷新供应商 URL\n"
+        "        pro.openminis.app.ext.opencode.runtime.FreeTokenManager.get(this).autoStartIfOptedIn()\n",
+        "插件与用量冷启动",
+        "ext.plugin.PluginRegistry.init(this)",
+    )
+
     print("注入完成。")
+
 
 if __name__ == "__main__":
     main()

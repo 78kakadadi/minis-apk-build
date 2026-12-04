@@ -46,6 +46,11 @@ class KeyPoolGateway(
     private val log: (String) -> Unit = {},
 ) {
 
+    companion object {
+        /** 首选端口。固定端口的唯一目的是让重启后的供应商 URL 保持不变。 */
+        const val PREFERRED_PORT = 41520
+    }
+
     @Volatile
     private var server: ServerSocket? = null
 
@@ -63,7 +68,13 @@ class KeyPoolGateway(
 
     fun start(): Int {
         if (server != null) return port
-        val s = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
+        // 优先固定端口：重启后供应商地址不变，用户不必等 URL 刷新也能直接聊。
+        // 被别的进程占了才退到随机端口，此时 PluginRegistry/Registry 会刷新地址。
+        val s = runCatching {
+            ServerSocket(PREFERRED_PORT, 16, InetAddress.getByName("127.0.0.1"))
+        }.getOrElse {
+            ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
+        }
         port = s.localPort
         server = s
         Thread({

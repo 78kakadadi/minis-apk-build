@@ -18,6 +18,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -158,6 +159,18 @@ internal fun HeatmapCanvas(
     val emptyColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val palette = heatmapPalette()
     val scroll = rememberScrollState()
+
+    // 窗口是 26 周，最近的数据在最右边。默认停在最左边等于给用户看一片空白——
+    // 这正是「热力图不显示」最常见的原因：数据其实有，只是没滚到右边。
+    LaunchedEffect(columns.size) {
+        repeat(20) {
+            if (scroll.maxValue > 0) {
+                scroll.scrollTo(scroll.maxValue)
+                return@LaunchedEffect
+            }
+            kotlinx.coroutines.delay(50)
+        }
+    }
 
     Row(modifier = modifier.horizontalScroll(scroll)) {
         Canvas(

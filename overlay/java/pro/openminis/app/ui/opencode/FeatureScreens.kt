@@ -66,7 +66,7 @@ private val ERR_RED = Color(0xFFFF453A)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PluginScreen(onBack: () -> Unit) {
+fun LegacyPluginScreen(onBack: () -> Unit) {
     var manifest by remember {
         mutableStateOf(
             """
