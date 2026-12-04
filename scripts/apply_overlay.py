@@ -692,6 +692,108 @@ def main() -> None:
         "ext.plugin.PluginRegistry.init(this)",
     )
 
+    # 34) 电脑端接入：设置入口 + 三条路由 + 冷启动初始化。
+    #     手机端把电脑注册成一个 OpenAI 兼容供应商，聊天链路完全复用上游，
+    #     所以这里只需要一个入口和三个页面，不动 ChatScreen。
+    patch(
+        settings,
+        'import androidx.compose.material.icons.outlined.Lock\n',
+        'import androidx.compose.material.icons.outlined.Computer\n'
+        'import androidx.compose.material.icons.outlined.Lock\n',
+        "电脑图标 import",
+        'icons.outlined.Computer',
+    )
+
+    patch(
+        settings,
+        '    onOpencodeAccountClick: () -> Unit = {},\n) {',
+        '    onOpencodeAccountClick: () -> Unit = {},\n'
+        '    // 我的电脑（连接桌面端 Minis Pro）\n'
+        '    onDesktopClick: () -> Unit = {},\n) {',
+        "电脑入口参数",
+        'onDesktopClick: () -> Unit',
+    )
+
+    patch(
+        settings,
+        '                    onClick = onOpencodeAccountClick,\n'
+        '                    showDivider = false,\n'
+        '                )\n'
+        '            }',
+        '                    onClick = onOpencodeAccountClick,\n'
+        '                    showDivider = false,\n'
+        '                )\n'
+        '                SettingsItem(\n'
+        '                    icon = Icons.Outlined.Computer,\n'
+        '                    iconColor = Color(0xFF5E5CE6),\n'
+        '                    title = "我的电脑",\n'
+        '                    subtitle = "连接电脑后，可用它的模型与算力",\n'
+        '                    onClick = onDesktopClick,\n'
+        '                    showDivider = false,\n'
+        '                )\n'
+        '            }',
+        "电脑入口行",
+        'title = "我的电脑"',
+    )
+
+    patch(
+        nav,
+        '    const val OPENCODE_ACCOUNT = "opencode_account"',
+        '    const val OPENCODE_ACCOUNT = "opencode_account"\n'
+        '    const val DESKTOP_HOSTS = "desktop_hosts"\n'
+        '    const val DESKTOP_CONNECT = "desktop_connect"\n'
+        '    const val DESKTOP_HOST_DETAIL = "desktop_host/{hostId}"',
+        "电脑页路由",
+        'const val DESKTOP_HOSTS = "desktop_hosts"',
+    )
+
+    patch(
+        nav,
+        '                onOpencodeAccountClick = { navController.safeNavigate(Routes.OPENCODE_ACCOUNT) },\n',
+        '                onOpencodeAccountClick = { navController.safeNavigate(Routes.OPENCODE_ACCOUNT) },\n'
+        '                onDesktopClick = { navController.safeNavigate(Routes.DESKTOP_HOSTS) },\n',
+        "电脑页导航回调",
+        "Routes.DESKTOP_HOSTS) },",
+    )
+
+    patch(
+        nav,
+        '        composable(Routes.OPENCODE_ACCOUNT) {\n',
+        '        composable(Routes.DESKTOP_HOSTS) {\n'
+        '            pro.openminis.app.ui.desktop.DesktopHostsScreen(\n'
+        '                onBack = { navController.safePopBackStack() },\n'
+        '                onAdd = { navController.safeNavigate(Routes.DESKTOP_CONNECT) },\n'
+        '                onOpen = { id -> navController.safeNavigate("desktop_host/" + id) },\n'
+        '            )\n'
+        '        }\n\n'
+        '        composable(Routes.DESKTOP_CONNECT) {\n'
+        '            pro.openminis.app.ui.desktop.DesktopConnectScreen(\n'
+        '                onBack = { navController.safePopBackStack() },\n'
+        '                onConnected = { id -> navController.safeNavigate("desktop_host/" + id) },\n'
+        '            )\n'
+        '        }\n\n'
+        '        composable(Routes.DESKTOP_HOST_DETAIL) { entry ->\n'
+        '            val hostId = entry.arguments?.getString("hostId").orEmpty()\n'
+        '            pro.openminis.app.ui.desktop.DesktopHostDetailScreen(\n'
+        '                hostId = hostId,\n'
+        '                onBack = { navController.safePopBackStack() },\n'
+        '            )\n'
+        '        }\n\n'
+        '        composable(Routes.OPENCODE_ACCOUNT) {\n',
+        "电脑页注册",
+        "DesktopHostsScreen(",
+    )
+
+    patch(
+        app_file,
+        '        pro.openminis.app.ext.keypool.KeyPoolRegistry.init(this)\n',
+        '        pro.openminis.app.ext.keypool.KeyPoolRegistry.init(this)\n'
+        '        // 电脑端连接：读已配对设备，只做初始化不自动连\n'
+        '        pro.openminis.app.ext.desktop.DesktopConnection.init(this)\n',
+        "电脑连接冷启动",
+        "ext.desktop.DesktopConnection.init(this)",
+    )
+
     print("注入完成。")
 
 
