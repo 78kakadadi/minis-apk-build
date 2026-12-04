@@ -706,10 +706,10 @@ def main() -> None:
 
     patch(
         settings,
-        '    onOpencodeAccountClick: () -> Unit = {},\n) {',
+        '    onOpencodeAccountClick: () -> Unit = {},\n',
         '    onOpencodeAccountClick: () -> Unit = {},\n'
         '    // 我的电脑（连接桌面端 Minis Pro）\n'
-        '    onDesktopClick: () -> Unit = {},\n) {',
+        '    onDesktopClick: () -> Unit = {},\n',
         "电脑入口参数",
         'onDesktopClick: () -> Unit',
     )
