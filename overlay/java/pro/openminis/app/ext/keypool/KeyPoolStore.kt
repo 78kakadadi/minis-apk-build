@@ -19,6 +19,12 @@ data class KeyPoolConfig(
     val baseUrl: String = "",
     /** 号池转发时替换成的模型名；留空表示原样透传请求里的 model。 */
     val defaultModel: String = "",
+    /**
+     * 自定义 Host 请求头。有些中转站/反代按 Host 分流或校验域名，
+     * 而地址栏里的 IP 直连域名对不上，就需要手动覆盖。
+     * 留空表示沿用 URL 里的主机名。
+     */
+    val hostHeader: String = "",
     val keys: List<PooledKey> = emptyList(),
 ) {
     val usableKeys: List<PooledKey> get() = keys.filter { it.enabled }
@@ -92,6 +98,7 @@ class KeyPoolStore(context: Context) {
             KeyPoolConfig(
                 baseUrl = o.optString("baseUrl").trim(),
                 defaultModel = o.optString("defaultModel").trim(),
+                hostHeader = o.optString("hostHeader").trim(),
                 keys = keys,
             )
         }.getOrElse { KeyPoolConfig() }
@@ -112,6 +119,7 @@ class KeyPoolStore(context: Context) {
         val o = JSONObject()
             .put("baseUrl", config.baseUrl.trim())
             .put("defaultModel", config.defaultModel.trim())
+            .put("hostHeader", config.hostHeader.trim())
             .put("keys", arr)
         prefs.edit().putString(KEY_CONFIG, o.toString()).apply()
         // 不在这里删 secret：删 Key 由 [removeKey] 明确处理，避免「保存列表时

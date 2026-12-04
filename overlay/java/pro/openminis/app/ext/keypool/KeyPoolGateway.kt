@@ -202,6 +202,8 @@ class KeyPoolGateway(
                     .header("Authorization", "Bearer $secret")
                     .header("Content-Type", "application/json")
                     .header("Accept", if (stream) "text/event-stream" else "application/json")
+                    // Host 必须在 OkHttp 里显式覆盖：默认按 URL 生成，中转站校验域名时会对不上
+                    .apply { if (cfg.hostHeader.isNotBlank()) header("Host", cfg.hostHeader.trim()) }
                     .post(body.toRequestBody("application/json".toMediaType()))
                     .build(),
             )
@@ -370,6 +372,7 @@ class KeyPoolGateway(
             val request = Request.Builder()
                 .url(endpoint(cfg.baseUrl, "/models"))
                 .header("Authorization", "Bearer $secret")
+                .apply { if (cfg.hostHeader.isNotBlank()) header("Host", cfg.hostHeader.trim()) }
                 .get()
                 .build()
             val text = try {

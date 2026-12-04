@@ -73,6 +73,7 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
     var config by remember { mutableStateOf(store.load()) }
     var baseUrl by remember { mutableStateOf(config.baseUrl) }
     var defaultModel by remember { mutableStateOf(config.defaultModel) }
+    var hostHeader by remember { mutableStateOf(config.hostHeader) }
     var enabled by remember { mutableStateOf(store.enabled) }
     var advanced by remember { mutableStateOf(false) }
 
@@ -248,6 +249,37 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = hostHeader,
+                        onValueChange = {
+                            hostHeader = it
+                            dirty = true
+                        },
+                        label = { Text("自定义 Host 请求头") },
+                        placeholder = { Text("例如 api.example.com") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "有些中转站按 Host 分流或校验域名，用 IP 直连时请求会 403。" +
+                            "填上对方要求的域名即可。留空则用地址里的域名。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(
+                        onClick = {
+                            hostHeader = ""
+                            defaultModel = ""
+                            dirty = true
+                            testResult = "已恢复默认：Host 头与强制模型已清空，记得点「保存并启用」"
+                        },
+                    ) {
+                        Text("一键恢复默认")
+                    }
                 }
             }
 
@@ -257,6 +289,7 @@ fun ApiKeyPoolScreen(onBack: () -> Unit) {
                     val merged = config.copy(
                         baseUrl = baseUrl.trim(),
                         defaultModel = defaultModel.trim(),
+                        hostHeader = hostHeader.trim(),
                     )
                     KeyPoolRegistry.save(merged, pendingSecrets.toMap())
                     config = merged

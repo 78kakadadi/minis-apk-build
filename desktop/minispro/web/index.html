@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minis Pro</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" class="app">
+  <aside id="sidebar" class="sidebar">
+    <div class="side-head">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>Minis Pro</span>
+      </div>
+      <button id="btn-new" class="btn-new" title="新建对话">＋</button>
+    </div>
+    <div id="conv-list" class="conv-list"></div>
+    <div class="side-foot">
+      <div class="device" id="device-line">正在连接…</div>
+      <div class="foot-btns">
+        <button id="btn-hosts" class="ghost">远程主机</button>
+        <button id="btn-settings" class="ghost">设置</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="btn-menu" class="icon-btn only-narrow" title="会话">☰</button>
+      <div class="title" id="conv-title">Minis Pro</div>
+      <select id="model-select" class="model-select" title="模型"></select>
+      <select id="target-select" class="model-select narrow-hide" title="在哪台机器上工作">
+        <option value="local">本机</option>
+      </select>
+    </header>
+
+    <section id="messages" class="messages">
+      <div id="empty" class="empty">
+        <div class="empty-card">
+          <div class="empty-logo">M</div>
+          <h1>先打开一个对话</h1>
+          <p>左边选一个已有对话，或点左上角 ＋ 新建。<br>这里会自动同步手机端的对话与供应商。</p>
+          <button id="btn-empty-new" class="primary">新建对话</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="composer">
+      <textarea id="input" rows="1" placeholder="发消息…（Enter 发送，Shift+Enter 换行）"></textarea>
+      <button id="btn-stop" class="stop hidden">停止</button>
+      <button id="btn-send" class="send">发送</button>
+    </footer>
+  </main>
+</div>
+
+<div id="scrim" class="scrim hidden"></div>
+
+<!-- 设置 -->
+<div id="sheet-settings" class="sheet hidden">
+  <div class="sheet-head"><span>设置</span><button class="icon-btn" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div class="field">
+      <label>设备名称</label>
+      <input id="set-name" type="text" placeholder="这台电脑的名字">
+    </div>
+    <div class="field">
+      <label>工作位置</label>
+      <div class="seg">
+        <button data-mode="host" class="seg-btn">本机环境</button>
+        <button data-mode="container" class="seg-btn">容器内</button>
+      </div>
+      <p class="hint">「本机环境」直接用系统里的工具与文件；「容器内」用 bwrap 隔离工作目录，改动不影响系统。</p>
+    </div>
+    <div class="field">
+      <label>手机端配对</label>
+      <div class="kv"><span>配对码</span><b id="set-pair">—</b></div>
+      <div id="lan-list" class="lan-list"></div>
+      <p class="hint">手机端 Minis Pro 里填上面的地址，配对码只用于首次连接。</p>
+    </div>
+    <div class="field">
+      <label>AI 供应商</label>
+      <div id="providers" class="providers"></div>
+      <button id="btn-provider-add" class="ghost wide">添加供应商</button>
+      <p class="hint">手机端连上来时会自动同步；这里的改动也会回写手机端。</p>
+    </div>
+    <div class="field">
+      <label>OpenCode</label>
+      <div class="kv"><span>状态</span><b id="oc-state">—</b></div>
+      <div class="kv"><span>路径</span><b id="oc-path" class="mono">—</b></div>
+    </div>
+    <div class="field">
+      <label>关于</label>
+      <div class="kv"><span>版本</span><b id="set-version">—</b></div>
+      <div class="kv"><span>数据目录</span><b class="mono small">~/.local/share/minispro</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- 远程主机 -->
+<div id="sheet-hosts" class="sheet hidden">
+  <div class="sheet-head"><span>远程主机</span><button class="icon-btn" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div class="field">
+      <label>添加主机</label>
+      <input id="host-name" type="text" placeholder="备注名，例如 家里的服务器">
+      <div class="row">
+        <input id="host-addr" type="text" placeholder="地址 192.168.1.10">
+        <input id="host-user" type="text" placeholder="用户 root" class="short">
+        <input id="host-port" type="number" placeholder="22" class="tiny">
+      </div>
+      <input id="host-key" type="text" placeholder="私钥路径（可选）~/.ssh/id_ed25519">
+      <button id="btn-host-add" class="primary wide">添加</button>
+      <p class="hint">需要在远程的 ~/.ssh/authorized_keys 里放好公钥。没装 Minis Pro 时先自动检测系统与架构，确认后安装；拒绝安装会降级为 SSH 执行。</p>
+    </div>
+    <div id="host-list" class="host-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>
