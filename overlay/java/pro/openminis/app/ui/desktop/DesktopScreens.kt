@@ -254,13 +254,14 @@ fun DesktopConnectScreen(
                 OutlinedTextField(
                     value = code,
                     onValueChange = { v ->
-                        code = v.filter { it.isDigit() }.take(6)
+                        // 兼容 6 位数字契约码与电脑端实现的字母数字码，统一转小写去空格
+                        code = v.filter { it.isLetterOrDigit() }.take(6).lowercase()
                         error = ""
                     },
                     label = { Text("配对码") },
-                    placeholder = { Text("6 位数字") },
+                    placeholder = { Text("6 位配对码") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(6.dp))
@@ -278,7 +279,7 @@ fun DesktopConnectScreen(
                     onClick = {
                         if (busy) return@Button
                         if (url.isBlank()) { error = "先填电脑地址"; return@Button }
-                        if (code.length != 6) { error = "配对码是 6 位数字"; return@Button }
+                        if (code.length != 6) { error = "配对码是 6 位（数字或字母）"; return@Button }
                         busy = true
                         error = ""
                         scope.launch {
