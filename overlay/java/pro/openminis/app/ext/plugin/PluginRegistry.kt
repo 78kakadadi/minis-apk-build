@@ -128,7 +128,7 @@ object PluginRegistry {
         val result = PluginInstaller(PluginStore(ctx)).importFrom(uri, ctx.contentResolver)
         if (result.ok) {
             val p = result.plugin
-            if (p != null && p.spec.autoUpdate) checkUpdateAsync(p.id)
+            if (p != null && p.autoUpdate) checkUpdateAsync(p.id)
             reload()
         }
         return result
