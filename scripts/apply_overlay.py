@@ -794,6 +794,62 @@ def main() -> None:
         "ext.desktop.DesktopConnection.init(this)",
     )
 
+    # ======================================================================
+    # V44 插件端内登录：WebView 自动抓取 Cookie/Token，替代跳浏览器手动粘贴。
+    # ======================================================================
+    plugin_screen = ROOT / "ui/opencode/PluginScreen.kt"
+    if not plugin_screen.exists():
+        print(f"  [FAIL] 找不到 {plugin_screen}", file=sys.stderr)
+        sys.exit(1)
+
+    # 35) 状态变量：当前打开端内登录的插件
+    patch(
+        plugin_screen,
+        "    var credentialFor by remember { mutableStateOf<InstalledPlugin?>(null) }",
+        "    var credentialFor by remember { mutableStateOf<InstalledPlugin?>(null) }\n"
+        "    // V44：端内登录（WebView 自动抓凭证），不再跳系统浏览器\n"
+        "    var webLoginFor by remember { mutableStateOf<InstalledPlugin?>(null) }",
+        "端内登录状态变量",
+        "var webLoginFor by remember",
+    )
+
+    # 36) 「打开网页」改为端内登录（webai / others 两类卡片；theme 保持原样）
+    text = plugin_screen.read_text(encoding="utf-8")
+    if "PluginWebLoginOverlay(" not in text:
+        old_line = "onOpenWeb = { openExternal(context, p.spec.webUrl) },"
+        n = text.count(old_line)
+        if n == 0:
+            print("  [FAIL] 端内登录：找不到打开网页锚点", file=sys.stderr)
+            sys.exit(1)
+        text = text.replace(old_line, "onOpenWeb = { webLoginFor = p },")
+        text += ""
+        plugin_screen.write_text(text, encoding="utf-8")
+        print(f"  [ok]   打开网页改端内登录（{n} 处）")
+    else:
+        print("  [skip] 打开网页改端内登录：已注入")
+
+    # 37) 渲染端内登录浮层
+    patch(
+        plugin_screen,
+        "    credentialFor?.let { p ->\n"
+        "        CredentialDialog(",
+        "    // V44：端内登录浮层\n"
+        "    webLoginFor?.let { p ->\n"
+        "        pro.openminis.app.ui.opencode.PluginWebLoginOverlay(\n"
+        "            plugin = p,\n"
+        "            onDismiss = {\n"
+        "                webLoginFor = null\n"
+        "                message = \"已自动获取 ${p.spec.name} 的登录凭证\"\n"
+        "                refresh()\n"
+        "            },\n"
+        "        )\n"
+        "    }\n\n"
+        "    credentialFor?.let { p ->\n"
+        "        CredentialDialog(",
+        "端内登录浮层渲染",
+        "PluginWebLoginOverlay(",
+    )
+
     print("注入完成。")
 
 
