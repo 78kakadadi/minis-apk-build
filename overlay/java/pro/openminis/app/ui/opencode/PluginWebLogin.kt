@@ -5,6 +5,7 @@ import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONObject
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -105,9 +106,21 @@ fun PluginWebLoginOverlay(
 
                                 override fun onPageFinished(view: WebView, url: String) {
                                     pageUrl = url
-                                    // 自动抓取：当前页面的全部 Cookie，直接落库
                                     val cookies = CookieManager.getInstance().getCookie(url)
-                                    if (!cookies.isNullOrBlank()) {
+                                    // DeepSeek 网页版登录态在 localStorage 的 bearer token，
+                                    // Cookie 里没有。用 JS 抓出来与 Cookie 一起存成 JSON。
+                                    if (url.contains("deepseek.com")) {
+                                        view.evaluateJavascript(
+                                            "(function(){try{return localStorage.getItem('deepseek_token')||''}catch(e){return ''}})()",
+                                        ) { token ->
+                                            val t = token?.trim()?.trim('"').orEmpty()
+                                            val cred = JSONObject()
+                                                .put("token", t)
+                                                .put("cookie", cookies.orEmpty())
+                                            PluginRegistry.saveCredential(plugin.id, cred.toString())
+                                            captured = t.isNotBlank() || !cookies.isNullOrBlank()
+                                        }
+                                    } else if (!cookies.isNullOrBlank()) {
                                         PluginRegistry.saveCredential(plugin.id, cookies)
                                         captured = true
                                     }
@@ -136,7 +149,6 @@ fun PluginWebLoginOverlay(
                     )
                     Spacer(Modifier.width(8.dp))
                     OutlinedButton(onClick = {
-                        // 允许手动重抓一次（有些站点登录后 cookie 是异步写入的）
                         val cookies = CookieManager.getInstance().getCookie(pageUrl)
                         if (!cookies.isNullOrBlank()) {
                             PluginRegistry.saveCredential(plugin.id, cookies)

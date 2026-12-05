@@ -56,12 +56,19 @@ data class PluginSpec(
     val updateUrl: String = "",
     /** 美化 HTML 在包内的相对路径。 */
     val themeEntry: String = "",
+    /**
+     * V47 真·网页反代适配器名。非空时网关不再原样转发 OpenAI 格式，
+     * 而是走对应适配器：把消息发到目标网页版对话、解析网页 SSE、
+     * 转成 OpenAI 流式分片（含 reasoning_content）。目前支持 "deepseek"。
+     */
+    val webAdapter: String = "",
 ) {
     val isWebAi: Boolean get() = kind == PluginKind.WEB_AI
     val isTheme: Boolean get() = kind == PluginKind.THEME
 
-    /** 能否作为 AI 供应商使用：有 API 地址且有模型（或允许 auto）。 */
-    val canServeApi: Boolean get() = isWebAi && apiBaseUrl.isNotBlank()
+    /** 能否作为 AI 供应商使用：有 API 地址且有模型（或允许 auto）；
+     *  V47 起声明了 webAdapter 的真·网页反代也满足（网关内转换协议）。 */
+    val canServeApi: Boolean get() = isWebAi && (apiBaseUrl.isNotBlank() || webAdapter.isNotBlank())
 }
 
 /** 校验结果。每条问题都要是用户看得懂的话。 */
@@ -159,6 +166,10 @@ object PluginSpecParser {
         val themeEntry = theme?.optString("entry").orEmpty().trim()
             .ifBlank { root.optString("themeEntry").trim() }
 
+        // V47：真·网页反代适配器（webProxy.adapter 或顶层 adapter）
+        val webAdapter = root.optJSONObject("webProxy")?.optString("adapter").orEmpty().trim()
+            .ifBlank { root.optString("adapter").trim() }.lowercase()
+
         if (kind == PluginKind.WEB_AI) {
             if (apiBase.isBlank() && webUrl.isBlank()) {
                 issues += SpecIssue("api.baseUrl", "网页反代插件至少要提供 api.baseUrl 或 webUrl")
@@ -188,6 +199,7 @@ object PluginSpecParser {
                     .ifBlank { api?.optString("authHint").orEmpty() },
                 updateUrl = updateUrl,
                 themeEntry = themeEntry,
+                webAdapter = webAdapter,
             ),
             warnings = warnings,
         )

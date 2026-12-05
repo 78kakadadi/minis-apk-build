@@ -64,6 +64,7 @@ object PluginRegistry {
             store = store ?: error("插件系统未初始化"),
             credentials = creds ?: error("插件系统未初始化"),
             log = { writeLog(it) },
+            appContext = app,
         )
     }
 

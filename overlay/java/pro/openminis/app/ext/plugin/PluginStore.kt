@@ -122,6 +122,7 @@ class PluginStore(context: Context) {
         .put("credentialHint", p.spec.credentialHint)
         .put("updateUrl", p.spec.updateUrl)
         .put("themeEntry", p.spec.themeEntry)
+        .put("webAdapter", p.spec.webAdapter)
         .put("enabled", p.enabled)
         .put("autoUpdate", p.autoUpdate)
         .put("installedAt", p.installedAt)
@@ -151,6 +152,7 @@ class PluginStore(context: Context) {
                 credentialHint = o.optString("credentialHint"),
                 updateUrl = o.optString("updateUrl"),
                 themeEntry = o.optString("themeEntry"),
+                webAdapter = o.optString("webAdapter"),
             ),
             enabled = o.optBoolean("enabled", true),
             autoUpdate = o.optBoolean("autoUpdate", true),

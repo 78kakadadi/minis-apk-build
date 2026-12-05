@@ -37,6 +37,8 @@ class PluginGateway(
     private val credentials: PluginCredentialStore,
     private val http: OkHttpClient = defaultHttp(),
     private val log: (String) -> Unit = {},
+    /** V47：真·网页反代适配器需要 WebView，必须有 appContext。 */
+    val appContext: android.content.Context? = null,
 ) {
 
     companion object {
@@ -174,6 +176,15 @@ class PluginGateway(
 
     private fun proxyTo(plugin: InstalledPlugin, req: Req, out: OutputStream) {
         val spec = plugin.spec
+
+        // V47：声明了 webAdapter 的插件走真·网页反代（消息发到网页版、流式转回）
+        if (spec.webAdapter.isNotBlank()) {
+            pro.openminis.app.ext.plugin.web.WebProxyRouter.route(
+                spec, credentials.get(spec.id), req.body, out, appContext, log,
+            )
+            return
+        }
+
         val upstream = buildUpstream(spec.apiBaseUrl, req.path)
         if (upstream.isBlank()) {
             writeJson(out, 400, errorJson("插件「${spec.name}」没有配置 api.baseUrl"))
