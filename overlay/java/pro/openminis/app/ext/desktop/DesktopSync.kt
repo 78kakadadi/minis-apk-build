@@ -139,8 +139,12 @@ object DesktopSync {
                 }
 
                 // ---- 拉：电脑会话 → 手机 ------------------------------------
-                val manifest = get(host, "/api/sync/manifest") ?: return@withContext
-                    out.copy(error = if (pushedCount > 0) out.error else "拿不到电脑端对话清单")
+                val manifest = get(host, "/api/sync/manifest")
+                if (manifest == null) {
+                    return@withContext out.copy(
+                        error = if (pushedCount > 0) out.error else "拿不到电脑端对话清单",
+                    )
+                }
                 val remote = manifest.optJSONArray("conversations") ?: JSONArray()
                 val localIds = sessions.associate { it.id to it.updatedAt }.toMutableMap()
                 var pulled = 0
