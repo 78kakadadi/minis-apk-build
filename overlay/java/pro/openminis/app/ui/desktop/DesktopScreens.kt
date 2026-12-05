@@ -340,6 +340,24 @@ fun DesktopHostDetailScreen(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var confirmRemove by remember { mutableStateOf(false) }
+    var syncBusy by remember { mutableStateOf(false) }
+    var syncMsg by remember { mutableStateOf("") }
+
+    // V45：连上后自动同步一轮（首连 lastSyncAt==0 时全量；之后增量）
+    LaunchedEffect(hostId, state) {
+        val h = hosts.firstOrNull { it.id == hostId } ?: return@LaunchedEffect
+        if (state is DesktopState.Connected && !syncBusy && syncMsg.isBlank() &&
+            h.lastSyncAt == 0L
+        ) {
+            syncBusy = true
+            val r = DesktopSync.syncNow(context, h)
+            syncBusy = false
+            syncMsg = when {
+                r.ok -> "已自动同步：拉取 ${r.pulledConversations} 会话 · 推送 ${r.pushedConversations} 会话"
+                else -> ""
+            }
+        }
+    }
 
     LaunchedEffect(hostId) {
         host?.let { h -> detail = DesktopClientState(h) }
@@ -386,6 +404,47 @@ fun DesktopHostDetailScreen(
                 ExtRow("模型", "${host.modelCount}")
                 ExtRow("对话", "${host.conversationCount}")
                 ExtRow("上次连接", relativeTime(host.lastSeenAt))
+            }
+
+            Spacer(Modifier.height(12.dp))
+            ExtCard(
+                title = "对话同步",
+                subtitle = "手机与电脑的对话双向同步；手机端更全面时以手机为准",
+            ) {
+                ExtRow("上次同步", relativeTime(host.lastSyncAt))
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            if (syncBusy) return@Button
+                            syncBusy = true
+                            syncMsg = ""
+                            scope.launch {
+                                val r = DesktopSync.syncNow(context, host)
+                                syncBusy = false
+                                syncMsg = when {
+                                    r.ok -> "同步完成：推送 ${r.pushedConversations} · 拉取 ${r.pulledConversations} 会话 / ${r.pulledMessages} 条消息"
+                                    else -> "同步失败：${r.error}"
+                                }
+                            }
+                        },
+                        enabled = !syncBusy,
+                    ) {
+                        if (syncBusy) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                            )
+                            Spacer(Modifier.size(8.dp))
+                        }
+                        Text(if (syncBusy) "同步中…" else "立即同步")
+                    }
+                }
+                if (syncMsg.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(syncMsg, style = MaterialTheme.typography.bodySmall)
+                }
             }
 
             Spacer(Modifier.height(12.dp))
