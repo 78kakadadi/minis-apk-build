@@ -109,6 +109,8 @@ object DesktopConnection {
         activeHostId = host.id
         _state.value = DesktopState.Connected(host.id, host.name, attached)
         startHeartbeat(host.id)
+        // V46：连上即开启常驻自动同步（WorkBuddy 式多端体验）
+        DesktopAutoSync.start(context, host.id)
         host
     }
 
@@ -138,12 +140,15 @@ object DesktopConnection {
         activeHostId = hostId
         _state.value = DesktopState.Connected(hostId, host.name, attached)
         startHeartbeat(hostId)
+        // V46：重连成功同样恢复自动同步
+        DesktopAutoSync.start(context, hostId)
         host
     }
 
     fun disconnect(hostId: String) {
         heartbeatJob?.cancel()
         heartbeatJob = null
+        DesktopAutoSync.stop()
         repo?.let { DesktopProviderBridge.detach(it, hostId) }
         val h = store?.get(hostId)?.copy(online = false)
         if (h != null) {

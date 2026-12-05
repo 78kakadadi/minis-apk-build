@@ -3,7 +3,9 @@ package pro.openminis.app.ext.desktop
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -244,5 +246,80 @@ object DesktopSync {
             .put("createdAt", m.createdAt)
             .put("reasoning", m.reasoningContent ?: "")
             .put("error", m.errorInfo ?: "")
+    }
+}
+
+/**
+ * V46 常驻自动同步：连上电脑后体验对齐 WorkBuddy 多端——
+ * 对话全自动双向同步，用户不需要点任何按钮。
+ *
+ * 两条触发线：
+ *  1. 监听本地会话变化（新增消息 / 改标题）→ 防抖后自动推送；
+ *  2. 每 90 秒定时做一轮完整同步（拉电脑新对话 + 兜底推送）。
+ * 断开连接即停，不后台空转。
+ */
+object DesktopAutoSync {
+
+    private const val TAG = "DesktopAutoSync"
+    private const val TICK_MS = 90_000L
+    private const val DEBOUNCE_MS = 4_000L
+
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + Dispatchers.IO,
+    )
+    @Volatile private var runningHostId: String? = null
+    @Volatile private var lastPushAt = 0L
+    private var job: kotlinx.coroutines.Job? = null
+
+    @Synchronized
+    fun start(context: Context, hostId: String) {
+        if (runningHostId == hostId) return
+        stop()
+        val app = context.applicationContext as? MinisApp ?: return
+        runningHostId = hostId
+        job = scope.launch {
+            Log.i(TAG, "auto sync started for $hostId")
+            // 1) 先做一轮，让电脑对话立刻出现在手机列表（WorkBuddy 体验的关键）
+            syncQuietly(context, hostId)
+
+            val dao = app.database.chatDao()
+            // 2) 本地会话变化 → 防抖推送
+            val collector = launch {
+                runCatching {
+                    dao.observeSessions()
+                        .debounce(DEBOUNCE_MS)
+                        .collect {
+                            if (runningHostId == null) return@collect
+                            val now = System.currentTimeMillis()
+                            // 避免拉取写入又触发一轮推送的回环：8 秒内不重复推
+                            if (now - lastPushAt < 8_000) return@collect
+                            lastPushAt = now
+                            syncQuietly(context, hostId)
+                        }
+                }
+            }
+            // 3) 定时兜底
+            val ticker = launch {
+                while (runningHostId != null) {
+                    kotlinx.coroutines.delay(TICK_MS)
+                    lastPushAt = System.currentTimeMillis()
+                    syncQuietly(context, hostId)
+                }
+            }
+            kotlinx.coroutines.joinAll(collector, ticker)
+        }
+    }
+
+    @Synchronized
+    fun stop() {
+        runningHostId = null
+        job?.cancel()
+        job = null
+    }
+
+    private suspend fun syncQuietly(context: Context, hostId: String) {
+        val host = DesktopConnection.hostOf(hostId) ?: return
+        val r = DesktopSync.syncNow(context, host)
+        if (!r.ok) Log.d(TAG, "auto sync skip: ${r.error}")
     }
 }
