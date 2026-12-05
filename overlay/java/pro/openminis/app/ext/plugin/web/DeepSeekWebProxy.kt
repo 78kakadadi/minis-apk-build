@@ -170,7 +170,7 @@ object DeepSeekWebProxy {
         val data = root?.optJSONObject("data")
         val bizCode = data?.optInt("biz_code", 0) ?: -1
         if (bizCode != 0) {
-            throw ProxyException("$what 失败：${data?.optString("biz_msg").ifBlank { text.take(160) }}")
+            throw ProxyException("$what 失败：${data?.optString("biz_msg")?.ifBlank { text.take(160) } ?: text.take(160)}")
         }
         return data?.optJSONObject("biz_data")
             ?: throw ProxyException("$what 失败：响应里没有 biz_data")
@@ -284,16 +284,17 @@ object DeepSeekWebProxy {
 
             val sb = StringBuilder()
             var sawFinish = false
-            val buf = CharArray(4096)
+            val buf = ByteArray(8192)
             while (!sawFinish) {
                 val n = src.read(buf)
                 if (n < 0) break
-                sb.append(buf, 0, n)
+                sb.append(String(buf, 0, n, Charsets.UTF_8))
                 var idx: Int
                 while (sb.indexOf("\n\n").also { idx = it } >= 0) {
                     val block = sb.substring(0, idx)
                     sb.delete(0, idx + 2)
-                    for (line in block.split('\n')) {
+                    val lines = block.split('\n')
+                    for (line in lines) {
                         val l = line.trim()
                         when {
                             l.startsWith("event:") -> {
@@ -303,7 +304,8 @@ object DeepSeekWebProxy {
                             l.startsWith("data:") -> {
                                 val data = l.removePrefix("data:").trim()
                                 if (data.isEmpty() || data == "[DONE]") continue
-                                val o = runCatching { JSONObject(data) }.getOrElse { continue }
+                                val o = runCatching { JSONObject(data) }.getOrNull()
+                                if (o == null) continue
 
                                 // hint 错误：直接终止
                                 val hint = o.optString("type")
@@ -437,8 +439,7 @@ object DeepSeekWebProxy {
  */
 object DeepSeekPow {
 
-    private const val JS_TEMPLATE = """
-(async () => {
+    private const val JS_TEMPLATE = """(async () => {
   try {
     const c = JSON.parse('__CH__');
     const wasmUrl = '__WASM__';
@@ -494,41 +495,36 @@ object DeepSeekPow {
 })()
 """
 
+    private val main = Handler(Looper.getMainLooper())
+
     /** 阻塞求解（网关 worker 线程可调）；返回 base64 的 X-Ds-Pow-Response，失败 null。 */
     fun solve(appContext: Context?, wasmUrl: String, challenge: JSONObject): String? {
         val ctx = appContext ?: return null
         val latch = CountDownLatch(1)
         var result: String? = null
         main.post {
-            var wv: WebView? = null
             try {
                 @SuppressLint("SetJavaScriptEnabled")
-                wv = WebView(ctx).apply {
+                val wv = WebView(ctx).apply {
                     settings.javaScriptEnabled = true
                     CookieManager.getInstance().setAcceptCookie(true)
                 }
                 val js = JS_TEMPLATE
                     .replace("__CH__", challenge.toString().replace("'", "\\'"))
                     .replace("__WASM__", wasmUrl)
-                wv!!.evaluateJavascript(js) { v ->
+                wv.evaluateJavascript(js) { v ->
                     result = runCatching {
                         val o = JSONObject(v.trim().trim('"').replace("\\\"", "\"").replace("\\\\", "\\"))
                         if (o.optString("error").isBlank()) o.optString("pow") else null
                     }.getOrNull()
                     latch.countDown()
+                    main.post { wv.destroy() }
                 }
             } catch (e: Exception) {
                 latch.countDown()
             }
         }
         if (!latch.await(20, TimeUnit.SECONDS)) return null
-        // WebView 用完即毁，避免泄漏
-        main.post {
-            wvCleanup(ctx)
-        }
         return result
     }
-
-    // WebView 引用没地方存（闭包里），只能等它被 GC；这里提供占位以防 lint 误报。
-    private fun wvCleanup(@Suppress("UNUSED_PARAMETER") ctx: Context) = Unit
 }
