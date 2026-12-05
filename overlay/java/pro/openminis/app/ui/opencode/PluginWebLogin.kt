@@ -110,8 +110,15 @@ fun PluginWebLoginOverlay(
                                     // DeepSeek 网页版登录态在 localStorage 的 bearer token，
                                     // Cookie 里没有。用 JS 抓出来与 Cookie 一起存成 JSON。
                                     if (url.contains("deepseek.com")) {
+                                        // 多键名兜底 + 全表扫描：token 抓取失败会直接导致
+                                        // 聊天报「Invalid API key」，所以这里宁滥勿缺。
                                         view.evaluateJavascript(
-                                            "(function(){try{return localStorage.getItem('deepseek_token')||''}catch(e){return ''}})()",
+                                            "(function(){try{" +
+                                                "var k=['deepseek_token','userToken','token','__deepseek_token'];" +
+                                                "for(var i=0;i<k.length;i++){var v=localStorage.getItem(k[i]);if(v&&v.length>20)return v}" +
+                                                "for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i),vv=localStorage.getItem(kk);" +
+                                                "if(vv&&vv.length>40&&!/\\s|\\{/.test(vv)&&/^[A-Za-z0-9._-]+$/.test(vv))return vv}" +
+                                                "return ''}catch(e){return ''}})()",
                                         ) { token ->
                                             val t = token?.trim()?.trim('"').orEmpty()
                                             val cred = JSONObject()

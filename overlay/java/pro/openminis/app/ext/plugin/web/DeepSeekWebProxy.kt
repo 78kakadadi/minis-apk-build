@@ -104,7 +104,9 @@ object DeepSeekWebProxy {
         try {
             val cred = parseCred(credential)
             if (cred.token.isBlank()) {
-                writeError(out, 401, "还没有登录态：请到插件页「打开网页」用端内登录页登录一次（会自动抓 token）")
+                // 注意：这里故意用 502 而不是 401——上游聊天层把一切 401 显示成
+                // 「Invalid API key」，用户会误以为是 Key 错了；502 会透出我们的文案。
+                writeError(out, 502, "还没登录 DeepSeek：请到 设置›插件，点本插件的「打开网页」用端内登录页登录一次（token 自动抓取，不用手动复制）")
                 return
             }
             val req = JSONObject(String(body, Charsets.UTF_8))

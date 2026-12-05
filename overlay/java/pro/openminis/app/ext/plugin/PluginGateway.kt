@@ -177,6 +177,12 @@ class PluginGateway(
     private fun proxyTo(plugin: InstalledPlugin, req: Req, out: OutputStream) {
         val spec = plugin.spec
 
+        // 模型列表永远在本地生成，不进适配器（否则未登录时会被误判成鉴权失败）
+        if (req.path.endsWith("/models")) {
+            writeModels(out, listOf(plugin))
+            return
+        }
+
         // V47：声明了 webAdapter 的插件走真·网页反代（消息发到网页版、流式转回）
         if (spec.webAdapter.isNotBlank()) {
             pro.openminis.app.ext.plugin.web.WebProxyRouter.route(
