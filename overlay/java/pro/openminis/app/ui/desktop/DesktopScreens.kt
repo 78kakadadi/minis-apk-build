@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import pro.openminis.app.ext.desktop.DesktopConnection
+import pro.openminis.app.ext.desktop.DesktopSync
 import pro.openminis.app.ext.desktop.DesktopHost
 import pro.openminis.app.ext.desktop.DesktopState
 import pro.openminis.app.ui.opencode.ExtCard
