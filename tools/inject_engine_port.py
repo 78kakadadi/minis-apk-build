@@ -1,4 +1,5 @@
 import pathlib
+import re
 import shutil
 import sys
 
@@ -89,6 +90,18 @@ def main() -> int:
     if "engine-port" not in text:
         text = text.rstrip() + '\ninclude(":engine-port")\n'
     settings.write_text(text, encoding="utf-8")
+
+    props = android_root / "gradle.properties"
+    if props.exists():
+        pt = props.read_text(encoding="utf-8")
+        pt = re.sub(
+            r"^org\.gradle\.jvmargs=.*$",
+            "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError",
+            pt,
+            flags=re.M,
+        )
+        pt = re.sub(r"^kotlin\.daemon\.jvmargs=.*$", "kotlin.daemon.jvmargs=-Xmx3g", pt, flags=re.M)
+        props.write_text(pt, encoding="utf-8")
 
     app_gradle = android_root / "app" / "build.gradle.kts"
     text = app_gradle.read_text(encoding="utf-8")
