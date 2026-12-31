@@ -80,6 +80,12 @@ def main() -> int:
     settings = android_root / "settings.gradle.kts"
     text = settings.read_text(encoding="utf-8")
     text = text.replace('version "9.1.0"', 'version "9.1.1"')
+    if 'id("org.jetbrains.kotlin.jvm")' not in text:
+        marker = 'id("org.jetbrains.kotlin.android") version "2.4.0" apply false'
+        if marker in text:
+            text = text.replace(marker, marker + '\n    id("org.jetbrains.kotlin.jvm") version "2.4.0" apply false')
+        else:
+            text = text.replace('plugins {', 'plugins {\n    id("org.jetbrains.kotlin.jvm") version "2.4.0" apply false', 1)
     if "engine-port" not in text:
         text = text.rstrip() + '\ninclude(":engine-port")\n'
     settings.write_text(text, encoding="utf-8")
