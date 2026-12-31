@@ -35,6 +35,7 @@ jobs:
           java-version: "17"
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: "3.50.4"
           channel: stable
           cache: false
       - name: Prepare Android SDK

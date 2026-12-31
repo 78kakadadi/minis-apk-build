@@ -79,8 +79,10 @@ def main() -> int:
 
     settings = android_root / "settings.gradle.kts"
     text = settings.read_text(encoding="utf-8")
+    text = text.replace('version "9.1.0"', 'version "9.1.1"')
     if "engine-port" not in text:
-        settings.write_text(text.rstrip() + '\ninclude(":engine-port")\n', encoding="utf-8")
+        text = text.rstrip() + '\ninclude(":engine-port")\n'
+    settings.write_text(text, encoding="utf-8")
 
     app_gradle = android_root / "app" / "build.gradle.kts"
     text = app_gradle.read_text(encoding="utf-8")
