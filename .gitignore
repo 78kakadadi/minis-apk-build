@@ -1,0 +1,12 @@
+.gradle/
+build/
+*/build/
+**/build/
+local.properties
+.push-tmp/
+.codebuddy/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/

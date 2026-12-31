@@ -1,0 +1,3 @@
+-keep class fi.iki.elonen.** { *; }
+-dontwarn fi.iki.elonen.**
+-keepclassmembers class kotlinx.serialization.** { *; }

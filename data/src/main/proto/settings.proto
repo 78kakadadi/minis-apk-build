@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package dsh.settings;
+
+option java_package = "com.dsh.android.data.settings";
+option java_multiple_files = true;
+
+message SettingsProto {
+  string skin = 1;
+  bool dynamic_color = 2;
+  bool reduced_transparency = 3;
+  string log_level = 4;
+  string startup_mode = 5;
+  string local_engine_mode = 6;
+  bool engine_notification_enabled = 7;
+  bool sandbox_enabled = 8;
+  repeated string sandbox_grants = 9;
+}

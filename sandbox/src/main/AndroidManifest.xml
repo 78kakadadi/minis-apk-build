@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="com.dsh.android.permission.SANDBOX_BIND"
+        android:protectionLevel="signature" />
+
+    <application>
+        <service
+            android:name="com.dsh.android.sandbox.SandboxService"
+            android:exported="false"
+            android:permission="com.dsh.android.permission.SANDBOX_BIND"
+            android:process=":sandbox" />
+    </application>
+
+</manifest>

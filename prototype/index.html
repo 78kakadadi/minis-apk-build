@@ -1,0 +1,4389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSH 原型 · DSH Go 形态 · v0.1.1-ui-beta</title>
+  <style>
+/* generated from design/tokens.json by prototype/gen_tokens_css.py; do not edit by hand */
+:root {
+  --sp-xs: 4px;
+  --sp-s: 8px;
+  --sp-m: 12px;
+  --sp-l: 16px;
+  --sp-xl: 24px;
+  --sp-xxl: 32px;
+  --page-horizontal-padding: 16px;
+  --page-card-padding: 16px;
+  --page-card-padding-compact: 12px;
+  --page-card-gap: 12px;
+  --page-list-item-vertical-padding: 10px;
+  --page-section-title-top: 20px;
+  --page-section-title-bottom: 8px;
+  --page-form-field-gap: 12px;
+  --page-icon-text-gap: 8px;
+  --page-label-content-gap: 4px;
+  --page-dialog-padding: 24px;
+  --page-sheet-padding: 16px;
+  --page-sheet-bottom-extra: 24px;
+  --layout-sidebar-width: 320px;
+  --layout-panel-width: 360px;
+  --layout-max-content-width: 760px;
+  --layout-grid-base: 4px;
+  --icon-s: 16px;
+  --icon-m: 20px;
+  --icon-l: 24px;
+  --icon-xl: 32px;
+  --icon-empty: 64px;
+  --touch-min: 48px;
+  --blur-radius: 20px;
+  --blur-radius-large: 28px;
+  --blur-saturation: 160%;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Roboto", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --c-top-bar-height: 56px;
+  --c-top-bar-height-tablet: 60px;
+  --c-title-capsule-height: 36px;
+  --c-capsule-padding-h: 12px;
+  --c-model-capsule-height: 36px;
+  --c-icon-button-size: 40px;
+  --c-icon-button-corner: 999px;
+  --c-sidebar-width: 320px;
+  --c-sidebar-width-expanded: 320px;
+  --c-panel-width: 360px;
+  --c-list-item-height: 44px;
+  --c-list-item-height-two-line: 56px;
+  --c-list-item-padding-h: 12px;
+  --c-list-item-gap: 2px;
+  --c-filter-chip-height: 28px;
+  --c-filter-chip-padding-h: 12px;
+  --c-group-title-top: 16px;
+  --c-group-title-bottom: 6px;
+  --c-search-height: 40px;
+  --c-search-corner: 999px;
+  --c-bubble-user-max-width-ratio: 0.8;
+  --c-bubble-assistant-max-width-ratio: 1.0;
+  --c-bubble-padding: 12px;
+  --c-bubble-gap: 12px;
+  --c-reply-style-default: none;
+  --c-reply-style-options: none card bar;
+  --c-process-row-height: 30px;
+  --c-summary-row-height: 34px;
+  --c-action-row-height: 32px;
+  --c-action-icon-size: 18px;
+  --c-file-card-corner: 18px;
+  --c-file-row-height: 56px;
+  --c-file-tile-size: 40px;
+  --c-diff-row-height: 48px;
+  --c-input-pill-height: 52px;
+  --c-input-min-height: 52px;
+  --c-input-max-lines: 6px;
+  --c-plus-button-size: 40px;
+  --c-send-button-size: 36px;
+  --c-queue-bar-height: 48px;
+  --c-running-bar-height: 38px;
+  --c-timeline-bar-height: 36px;
+  --c-approval-card-corner: 18px;
+  --c-host-row-height: 64px;
+  --c-host-icon-size: 36px;
+  --c-sheet-corner: 28px;
+  --c-sheet-max-height-ratio: 0.9;
+  --c-sheet-drag-handle-width: 36px;
+  --c-sheet-drag-handle-height: 5px;
+  --c-dialog-corner: 24px;
+  --c-dialog-max-width: 560px;
+  --c-dialog-padding: 24px;
+  --c-snackbar-height: 48px;
+  --c-snackbar-corner: 14px;
+  --c-banner-height: 40px;
+  --c-bottom-nav-height: 64px;
+  --c-bottom-nav-item-count: 4px;
+  --c-terminal-row-height: 22px;
+  --c-terminal-font-size: 13px;
+  --c-touch-target-min: 48px;
+  --c-max-content-width: 760px;
+  --c-reading-column-width: 720px;
+  --c-blur-radius: 20px;
+  --c-blur-saturation: 1.6px;
+  --c-max-blur-layers: 2px;
+  --m-duration-press: 90;
+  --m-duration-short: 160;
+  --m-duration-medium: 240;
+  --m-duration-long: 320;
+  --m-duration-dialog: 220;
+  --m-duration-sheet: 300;
+  --m-duration-page: 320;
+  --m-duration-shimmer: 1200;
+  --m-easing-standard: FastOutSlowIn;
+  --m-easing-press: Linear;
+  --m-max-duration: 400;
+  --m-reduce-motion: fade150;
+}
+
+body[data-skin="dshgo"] {
+  --fs-large-title: 28px;
+  --lh-large-title: 34px;
+  --fw-large-title: 700;
+  --fs-title1: 22px;
+  --lh-title1: 28px;
+  --fw-title1: 600;
+  --fs-title2: 20px;
+  --lh-title2: 26px;
+  --fw-title2: 600;
+  --fs-headline: 17px;
+  --lh-headline: 22px;
+  --fw-headline: 600;
+  --fs-body: 16px;
+  --lh-body: 24px;
+  --fw-body: 400;
+  --fs-callout: 15px;
+  --lh-callout: 21px;
+  --fw-callout: 400;
+  --fs-subhead: 14px;
+  --lh-subhead: 20px;
+  --fw-subhead: 400;
+  --fs-footnote: 13px;
+  --lh-footnote: 18px;
+  --fw-footnote: 400;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fw-caption: 400;
+  --fs-label: 12px;
+  --lh-label: 16px;
+  --fw-label: 600;
+  --fs-code: 13px;
+  --lh-code: 19px;
+  --fw-code: 400;
+  --fs-metric: 13px;
+  --lh-metric: 18px;
+  --fw-metric: 500;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-sheet: 28px;
+  --radius-dialog: 24px;
+  --radius-full: 999px;
+  --radius-card: 18px;
+  --radius-capsule: 999px;
+  --radius-input: 999px;
+  --radius-bubble-user: 20px 20px 6px 20px;
+  --radius-bubble-assistant: 18px 18px 18px 6px;
+  --radius-list-item: 12px;
+  --radius-tile: 14px;
+}
+body[data-skin="dshgo"][data-theme="light"] {
+  --page-bg-start: #E6ECFF;
+  --page-bg-mid: #E9F0FE;
+  --page-bg-end: #EDEEF7;
+  --surface: #FFFFFF;
+  --surface-subtle: #F5F8FE;
+  --surface-sunken: #EEF2FB;
+  --surface-selected: #F4F7FF;
+  --surface-overlay: rgba(255,255,255,0.86);
+  --on-surface: #1F2228;
+  --on-surface-variant: #5B6270;
+  --on-surface-muted: #8A909C;
+  --outline: rgba(31,34,40,0.10);
+  --outline-variant: rgba(31,34,40,0.06);
+  --separator: rgba(31,34,40,0.08);
+  --scrim: rgba(16,18,22,0.42);
+  --inverse-surface: #1F2228;
+  --inverse-on-surface: #FFFFFF;
+  --code-bg: #F2F5FC;
+  --code-text: #2B3350;
+  --file-tile-bg: #F3F6FD;
+  --diff-add: #1F8A54;
+  --diff-del: #C93A3A;
+  --capsule-bg: #FFFFFF;
+  --capsule-stroke: rgba(31,34,40,0.06);
+  --input-bg: #FFFFFF;
+  --input-placeholder: #8A909C;
+  --card-shadow: 0 6px 20px rgba(40,60,120,0.08);
+  --capsule-shadow: 0 2px 10px rgba(40,60,120,0.10);
+  --floating-shadow: 0 12px 32px rgba(30,45,95,0.16);
+  --status-running: #1F9D62;
+  --status-running-container: #D8F3E4;
+  --status-success: #1F9D62;
+  --status-success-container: #D8F3E4;
+  --status-warning: #A96A00;
+  --status-warning-container: #FFE9C4;
+  --status-error: #D14343;
+  --status-error-container: #FADAD8;
+  --status-info: #4B67B4;
+  --status-info-container: #DCE6FD;
+  --status-experimental: #736291;
+  --status-experimental-container: #E8E1F6;
+  --status-offline: #7A808C;
+  --status-offline-container: #E5E7EC;
+  --status-pending: #4B67B4;
+  --status-pending-container: #DCE6FD;
+}
+body[data-skin="dshgo"][data-theme="dark"] {
+  --page-bg-start: #17191E;
+  --page-bg-mid: #1B1E24;
+  --page-bg-end: #1F2228;
+  --surface: #292C34;
+  --surface-subtle: #2F333C;
+  --surface-sunken: #22252C;
+  --surface-selected: #343946;
+  --surface-overlay: rgba(41,44,52,0.88);
+  --on-surface: #ECEEF3;
+  --on-surface-variant: #A9AFBA;
+  --on-surface-muted: #7E8592;
+  --outline: rgba(255,255,255,0.12);
+  --outline-variant: rgba(255,255,255,0.07);
+  --separator: rgba(255,255,255,0.08);
+  --scrim: rgba(0,0,0,0.58);
+  --inverse-surface: #ECEEF3;
+  --inverse-on-surface: #1F2228;
+  --code-bg: #22262E;
+  --code-text: #C9D4F2;
+  --file-tile-bg: #30343D;
+  --diff-add: #5BD19A;
+  --diff-del: #FF7B7B;
+  --capsule-bg: #2F333C;
+  --capsule-stroke: rgba(255,255,255,0.08);
+  --input-bg: #2F333C;
+  --input-placeholder: #7E8592;
+  --card-shadow: 0 6px 20px rgba(0,0,0,0.32);
+  --capsule-shadow: 0 2px 10px rgba(0,0,0,0.34);
+  --floating-shadow: 0 12px 32px rgba(0,0,0,0.46);
+  --status-running: #5BD19A;
+  --status-running-container: #1E3A2E;
+  --status-success: #5BD19A;
+  --status-success-container: #1E3A2E;
+  --status-warning: #F0B354;
+  --status-warning-container: #3D2F14;
+  --status-error: #FF7B7B;
+  --status-error-container: #43201F;
+  --status-info: #93A9EA;
+  --status-info-container: #252D46;
+  --status-experimental: #BBAADD;
+  --status-experimental-container: #2E2A3F;
+  --status-offline: #9AA1AD;
+  --status-offline-container: #2E323B;
+  --status-pending: #93A9EA;
+  --status-pending-container: #252D46;
+}
+
+body[data-skin="m3"] {
+  --fs-large-title: 28px;
+  --lh-large-title: 34px;
+  --fw-large-title: 700;
+  --fs-title1: 22px;
+  --lh-title1: 28px;
+  --fw-title1: 600;
+  --fs-title2: 20px;
+  --lh-title2: 26px;
+  --fw-title2: 600;
+  --fs-headline: 17px;
+  --lh-headline: 22px;
+  --fw-headline: 600;
+  --fs-body: 16px;
+  --lh-body: 24px;
+  --fw-body: 400;
+  --fs-callout: 15px;
+  --lh-callout: 21px;
+  --fw-callout: 400;
+  --fs-subhead: 14px;
+  --lh-subhead: 20px;
+  --fw-subhead: 400;
+  --fs-footnote: 13px;
+  --lh-footnote: 18px;
+  --fw-footnote: 400;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fw-caption: 400;
+  --fs-label: 12px;
+  --lh-label: 16px;
+  --fw-label: 600;
+  --fs-code: 13px;
+  --lh-code: 19px;
+  --fw-code: 400;
+  --fs-metric: 13px;
+  --lh-metric: 18px;
+  --fw-metric: 500;
+  --radius-card: 12px;
+  --radius-input: 12px;
+  --radius-dialog: 28px;
+  --radius-sheet: 28px;
+  --radius-tile: 12px;
+  --radius-list-item: 8px;
+  --radius-bubble-user: 16px 16px 4px 16px;
+  --radius-bubble-assistant: 16px 16px 16px 4px;
+  --radius-capsule: 999px;
+}
+body[data-skin="m3"][data-theme="light"] {
+  --page-bg-start: #FAFAFC;
+  --page-bg-mid: #FAFAFC;
+  --page-bg-end: #F4F5F9;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F5F9;
+  --surface-sunken: #EEF0F6;
+  --surface-selected: #DCE3F9;
+  --surface-overlay: rgba(250,250,252,0.92);
+  --on-surface: #14161C;
+  --on-surface-variant: #454A57;
+  --on-surface-muted: #767A87;
+  --outline: #767A87;
+  --outline-variant: #C5C8D4;
+  --separator: rgba(20,22,28,0.12);
+  --scrim: rgba(0,0,0,0.42);
+  --inverse-surface: #2F323D;
+  --inverse-on-surface: #EFF0F6;
+  --code-bg: #EEF0F6;
+  --code-text: #14161C;
+  --file-tile-bg: #EEF0F6;
+  --diff-add: #146C2E;
+  --diff-del: #B3261E;
+  --capsule-bg: #FFFFFF;
+  --capsule-stroke: #C5C8D4;
+  --input-bg: #FFFFFF;
+  --input-placeholder: #767A87;
+  --card-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  --capsule-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  --floating-shadow: 0 6px 20px rgba(0,0,0,0.16);
+  --primary: #2C5BF5;
+  --on-primary: #FFFFFF;
+  --primary-container: #DDE4FF;
+  --on-primary-container: #0A1F6B;
+  --bubble-user: #DDE4FF;
+  --bubble-user-text: #0A1F6B;
+  --accent-soft: #E4EAFF;
+  --selected: #DCE3F9;
+  --send-fill: #2C5BF5;
+  --send-on: #FFFFFF;
+  --status-running: #146C2E;
+  --status-running-container: #C4EED0;
+  --status-success: #146C2E;
+  --status-success-container: #C4EED0;
+  --status-warning: #7A5900;
+  --status-warning-container: #FFDF9E;
+  --status-error: #B3261E;
+  --status-error-container: #F9DEDC;
+  --status-info: #1F5C99;
+  --status-info-container: #D3E4FF;
+  --status-experimental: #6C4BD1;
+  --status-experimental-container: #E9DDFF;
+  --status-offline: #5F6368;
+  --status-offline-container: #E3E3E8;
+  --status-pending: #1F5C99;
+  --status-pending-container: #D3E4FF;
+}
+body[data-skin="m3"][data-theme="dark"] {
+  --page-bg-start: #111318;
+  --page-bg-mid: #111318;
+  --page-bg-end: #171920;
+  --surface: #1B1D24;
+  --surface-subtle: #171920;
+  --surface-sunken: #252832;
+  --surface-selected: #37415A;
+  --surface-overlay: rgba(17,19,24,0.92);
+  --on-surface: #E3E4EA;
+  --on-surface-variant: #C5C8D4;
+  --on-surface-muted: #8E919E;
+  --outline: #8E919E;
+  --outline-variant: #44474F;
+  --separator: rgba(255,255,255,0.12);
+  --scrim: rgba(0,0,0,0.58);
+  --inverse-surface: #E3E4EA;
+  --inverse-on-surface: #1B1D24;
+  --code-bg: #252832;
+  --code-text: #E3E4EA;
+  --file-tile-bg: #252832;
+  --diff-add: #8FD6A4;
+  --diff-del: #F2B8B5;
+  --capsule-bg: #252832;
+  --capsule-stroke: #44474F;
+  --input-bg: #1B1D24;
+  --input-placeholder: #8E919E;
+  --card-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  --capsule-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  --floating-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  --primary: #B4C3FF;
+  --on-primary: #102A86;
+  --primary-container: #2A47B8;
+  --on-primary-container: #DDE4FF;
+  --bubble-user: #2A47B8;
+  --bubble-user-text: #DDE4FF;
+  --accent-soft: #232B45;
+  --selected: #37415A;
+  --send-fill: #B4C3FF;
+  --send-on: #102A86;
+  --status-running: #8FD6A4;
+  --status-running-container: #0F3D1E;
+  --status-success: #8FD6A4;
+  --status-success-container: #0F3D1E;
+  --status-warning: #F0C55C;
+  --status-warning-container: #46340A;
+  --status-error: #F2B8B5;
+  --status-error-container: #8C1D18;
+  --status-info: #A8C8F0;
+  --status-info-container: #17395C;
+  --status-experimental: #D0BCFF;
+  --status-experimental-container: #3A2A66;
+  --status-offline: #B0B4BA;
+  --status-offline-container: #2A2D33;
+  --status-pending: #A8C8F0;
+  --status-pending-container: #17395C;
+}
+
+body[data-skin="glass"] {
+  --fs-large-title: 28px;
+  --lh-large-title: 34px;
+  --fw-large-title: 700;
+  --fs-title1: 22px;
+  --lh-title1: 28px;
+  --fw-title1: 600;
+  --fs-title2: 20px;
+  --lh-title2: 26px;
+  --fw-title2: 600;
+  --fs-headline: 17px;
+  --lh-headline: 22px;
+  --fw-headline: 600;
+  --fs-body: 16px;
+  --lh-body: 24px;
+  --fw-body: 400;
+  --fs-callout: 15px;
+  --lh-callout: 21px;
+  --fw-callout: 400;
+  --fs-subhead: 14px;
+  --lh-subhead: 20px;
+  --fw-subhead: 400;
+  --fs-footnote: 13px;
+  --lh-footnote: 18px;
+  --fw-footnote: 400;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fw-caption: 400;
+  --fs-label: 12px;
+  --lh-label: 16px;
+  --fw-label: 600;
+  --fs-code: 13px;
+  --lh-code: 19px;
+  --fw-code: 400;
+  --fs-metric: 13px;
+  --lh-metric: 18px;
+  --fw-metric: 500;
+  --radius-card: 20px;
+  --radius-input: 16px;
+  --radius-dialog: 24px;
+  --radius-sheet: 28px;
+  --radius-tile: 16px;
+  --radius-list-item: 12px;
+  --radius-bubble-user: 20px 20px 6px 20px;
+  --radius-bubble-assistant: 20px 20px 20px 6px;
+  --radius-capsule: 999px;
+}
+body[data-skin="glass"][data-theme="light"] {
+  --page-bg-start: #F2F2F7;
+  --page-bg-mid: #EEEEF4;
+  --page-bg-end: #E9EAF0;
+  --surface: rgba(255,255,255,0.62);
+  --surface-subtle: rgba(255,255,255,0.45);
+  --surface-sunken: rgba(120,120,128,0.12);
+  --surface-selected: rgba(255,255,255,0.80);
+  --surface-overlay: rgba(255,255,255,0.78);
+  --on-surface: rgba(0,0,0,0.92);
+  --on-surface-variant: rgba(60,60,67,0.60);
+  --on-surface-muted: rgba(60,60,67,0.42);
+  --outline: rgba(0,0,0,0.10);
+  --outline-variant: rgba(255,255,255,0.55);
+  --separator: rgba(60,60,67,0.18);
+  --scrim: rgba(0,0,0,0.30);
+  --inverse-surface: rgba(28,28,30,0.90);
+  --inverse-on-surface: #FFFFFF;
+  --code-bg: rgba(120,120,128,0.12);
+  --code-text: rgba(0,0,0,0.92);
+  --file-tile-bg: rgba(255,255,255,0.50);
+  --diff-add: #34C759;
+  --diff-del: #FF3B30;
+  --capsule-bg: rgba(255,255,255,0.62);
+  --capsule-stroke: rgba(255,255,255,0.85);
+  --input-bg: rgba(255,255,255,0.62);
+  --input-placeholder: rgba(60,60,67,0.30);
+  --card-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  --capsule-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  --floating-shadow: 0 10px 30px rgba(0,0,0,0.14);
+  --primary: #007AFF;
+  --on-primary: #FFFFFF;
+  --primary-container: rgba(0,122,255,0.14);
+  --on-primary-container: rgba(0,0,0,0.92);
+  --bubble-user: #007AFF;
+  --bubble-user-text: #FFFFFF;
+  --accent-soft: rgba(0,122,255,0.12);
+  --selected: rgba(255,255,255,0.80);
+  --send-fill: #007AFF;
+  --send-on: #FFFFFF;
+  --status-running: #34C759;
+  --status-running-container: rgba(52,199,89,0.14);
+  --status-success: #34C759;
+  --status-success-container: rgba(52,199,89,0.14);
+  --status-warning: #FF9F0A;
+  --status-warning-container: rgba(255,159,10,0.14);
+  --status-error: #FF3B30;
+  --status-error-container: rgba(255,59,48,0.14);
+  --status-info: #0A84FF;
+  --status-info-container: rgba(10,132,255,0.14);
+  --status-experimental: #AF52DE;
+  --status-experimental-container: rgba(175,82,222,0.14);
+  --status-offline: #8E8E93;
+  --status-offline-container: rgba(142,142,147,0.14);
+  --status-pending: #0A84FF;
+  --status-pending-container: rgba(10,132,255,0.14);
+}
+body[data-skin="glass"][data-theme="dark"] {
+  --page-bg-start: #0B0C10;
+  --page-bg-mid: #101116;
+  --page-bg-end: #15161C;
+  --surface: rgba(30,32,38,0.55);
+  --surface-subtle: rgba(30,32,38,0.40);
+  --surface-sunken: rgba(255,255,255,0.08);
+  --surface-selected: rgba(255,255,255,0.12);
+  --surface-overlay: rgba(36,38,46,0.70);
+  --on-surface: rgba(255,255,255,0.92);
+  --on-surface-variant: rgba(235,235,245,0.62);
+  --on-surface-muted: rgba(235,235,245,0.45);
+  --outline: rgba(255,255,255,0.18);
+  --outline-variant: rgba(255,255,255,0.12);
+  --separator: rgba(84,84,88,0.60);
+  --scrim: rgba(0,0,0,0.50);
+  --inverse-surface: rgba(240,240,245,0.94);
+  --inverse-on-surface: #1C1C1E;
+  --code-bg: rgba(255,255,255,0.08);
+  --code-text: rgba(255,255,255,0.92);
+  --file-tile-bg: rgba(255,255,255,0.10);
+  --diff-add: #30D158;
+  --diff-del: #FF453A;
+  --capsule-bg: rgba(30,32,38,0.55);
+  --capsule-stroke: rgba(255,255,255,0.18);
+  --input-bg: rgba(30,32,38,0.55);
+  --input-placeholder: rgba(235,235,245,0.30);
+  --card-shadow: 0 8px 24px rgba(0,0,0,0.40);
+  --capsule-shadow: 0 4px 14px rgba(0,0,0,0.30);
+  --floating-shadow: 0 10px 30px rgba(0,0,0,0.44);
+  --primary: #0A84FF;
+  --on-primary: #FFFFFF;
+  --primary-container: rgba(10,132,255,0.22);
+  --on-primary-container: rgba(255,255,255,0.92);
+  --bubble-user: #0A84FF;
+  --bubble-user-text: #FFFFFF;
+  --accent-soft: rgba(10,132,255,0.18);
+  --selected: rgba(255,255,255,0.12);
+  --send-fill: #0A84FF;
+  --send-on: #FFFFFF;
+  --status-running: #30D158;
+  --status-running-container: rgba(48,209,88,0.20);
+  --status-success: #30D158;
+  --status-success-container: rgba(48,209,88,0.20);
+  --status-warning: #FFD60A;
+  --status-warning-container: rgba(255,214,10,0.20);
+  --status-error: #FF453A;
+  --status-error-container: rgba(255,69,58,0.20);
+  --status-info: #64D2FF;
+  --status-info-container: rgba(100,210,255,0.20);
+  --status-experimental: #BF5AF2;
+  --status-experimental-container: rgba(191,90,242,0.20);
+  --status-offline: #8E8E93;
+  --status-offline-container: rgba(142,142,147,0.20);
+  --status-pending: #64D2FF;
+  --status-pending-container: rgba(100,210,255,0.20);
+}
+body[data-skin="dshgo"][data-accent="wulan"][data-theme="light"] {
+  --primary: #4B67B4;
+  --on-primary: #FFFFFF;
+  --primary-container: #DCE6FD;
+  --on-primary-container: #1B2A52;
+  --bubble-user: #D2DFFD;
+  --bubble-user-text: #1B2440;
+  --accent-soft: #EAF0FE;
+  --selected: #F4F7FF;
+  --send-fill: #A9C0F5;
+  --send-on: #FFFFFF;
+}
+body[data-skin="dshgo"][data-accent="wulan"][data-theme="dark"] {
+  --primary: #93A9EA;
+  --on-primary: #101216;
+  --primary-container: #2A3350;
+  --on-primary-container: #DCE6FD;
+  --bubble-user: #2C3757;
+  --bubble-user-text: #E4EBFF;
+  --accent-soft: #262C40;
+  --selected: #2B3247;
+  --send-fill: #3E4E7C;
+  --send-on: #E4EBFF;
+}
+body[data-skin="dshgo"][data-accent="daiqing"][data-theme="light"] {
+  --primary: #236185;
+  --on-primary: #FFFFFF;
+  --primary-container: #D8E9F3;
+  --on-primary-container: #0E2C3D;
+  --bubble-user: #D3E7F2;
+  --bubble-user-text: #0E2633;
+  --accent-soft: #E8F2F8;
+  --selected: #F1F8FB;
+  --send-fill: #8FBBD3;
+  --send-on: #FFFFFF;
+}
+body[data-skin="dshgo"][data-accent="daiqing"][data-theme="dark"] {
+  --primary: #74B8DA;
+  --on-primary: #0B1418;
+  --primary-container: #1B3646;
+  --on-primary-container: #D8E9F3;
+  --bubble-user: #1C394A;
+  --bubble-user-text: #DDF0FA;
+  --accent-soft: #1A2C36;
+  --selected: #1F323F;
+  --send-fill: #2C566E;
+  --send-on: #DDF0FA;
+}
+body[data-skin="dshgo"][data-accent="muzi"][data-theme="light"] {
+  --primary: #736291;
+  --on-primary: #FFFFFF;
+  --primary-container: #E6E0F2;
+  --on-primary-container: #2E2440;
+  --bubble-user: #E2DBF0;
+  --bubble-user-text: #2A2140;
+  --accent-soft: #F0ECF8;
+  --selected: #F7F4FC;
+  --send-fill: #B8AAD3;
+  --send-on: #FFFFFF;
+}
+body[data-skin="dshgo"][data-accent="muzi"][data-theme="dark"] {
+  --primary: #BBAADD;
+  --on-primary: #141018;
+  --primary-container: #332B45;
+  --on-primary-container: #E6E0F2;
+  --bubble-user: #352D48;
+  --bubble-user-text: #EDE7F8;
+  --accent-soft: #292436;
+  --selected: #302A40;
+  --send-fill: #4B4070;
+  --send-on: #EDE7F8;
+}
+body[data-skin="dshgo"][data-accent="songshi"][data-theme="light"] {
+  --primary: #347770;
+  --on-primary: #FFFFFF;
+  --primary-container: #D6EBE7;
+  --on-primary-container: #12332F;
+  --bubble-user: #D1E9E4;
+  --bubble-user-text: #12302C;
+  --accent-soft: #E7F4F1;
+  --selected: #F1F9F7;
+  --send-fill: #93C6BE;
+  --send-on: #FFFFFF;
+}
+body[data-skin="dshgo"][data-accent="songshi"][data-theme="dark"] {
+  --primary: #74C8BC;
+  --on-primary: #0A1614;
+  --primary-container: #17332F;
+  --on-primary-container: #D6EBE7;
+  --bubble-user: #183632;
+  --bubble-user-text: #DDF3EF;
+  --accent-soft: #172A28;
+  --selected: #1B332F;
+  --send-fill: #2A5A53;
+  --send-on: #DDF3EF;
+}
+body[data-skin="dshgo"][data-accent="hupo"][data-theme="light"] {
+  --primary: #8E6636;
+  --on-primary: #FFFFFF;
+  --primary-container: #F1E4D2;
+  --on-primary-container: #3A2810;
+  --bubble-user: #EFE0C9;
+  --bubble-user-text: #35240E;
+  --accent-soft: #F7EFE2;
+  --selected: #FBF6EE;
+  --send-fill: #D3B48B;
+  --send-on: #FFFFFF;
+}
+body[data-skin="dshgo"][data-accent="hupo"][data-theme="dark"] {
+  --primary: #E0B67E;
+  --on-primary: #17110A;
+  --primary-container: #3A2C17;
+  --on-primary-container: #F1E4D2;
+  --bubble-user: #3C2E19;
+  --bubble-user-text: #F6EBDD;
+  --accent-soft: #2C2419;
+  --selected: #34291B;
+  --send-fill: #5E4A2B;
+  --send-on: #F6EBDD;
+}
+body[data-skin="dshgo"][data-accent="shimo"][data-theme="light"] {
+  --primary: #2B2F37;
+  --on-primary: #FFFFFF;
+  --primary-container: #DFE2E8;
+  --on-primary-container: #14161B;
+  --bubble-user: #DCDFE6;
+  --bubble-user-text: #171A1F;
+  --accent-soft: #ECEEF2;
+  --selected: #F3F4F7;
+  --send-fill: #9AA0AB;
+  --send-on: #FFFFFF;
+}
+body[data-skin="dshgo"][data-accent="shimo"][data-theme="dark"] {
+  --primary: #D3D7DF;
+  --on-primary: #101216;
+  --primary-container: #33363E;
+  --on-primary-container: #ECEEF3;
+  --bubble-user: #353841;
+  --bubble-user-text: #ECEEF3;
+  --accent-soft: #2A2D34;
+  --selected: #30333B;
+  --send-fill: #4A4E58;
+  --send-on: #ECEEF3;
+}
+
+</style>
+  <style>
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: #dfe3ee;
+  color: var(--on-surface);
+  min-height: 100vh;
+}
+
+body[data-capture="1"] { background: #dfe3ee; }
+
+button { font-family: inherit; cursor: pointer; }
+
+.proto-shell {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: 100vh;
+}
+
+body[data-capture="1"] .proto-shell { grid-template-columns: 1fr; }
+body[data-capture="1"] .proto-panel { display: none; }
+
+.proto-panel {
+  background: #1d2027;
+  color: #e7eaf0;
+  padding: 20px 18px 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.proto-brand { display: flex; gap: 10px; align-items: center; }
+.proto-logo {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: #4B67B4; color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.proto-brand h1 { font-size: 16px; margin: 0; font-weight: 600; }
+.proto-sub { font-size: 12px; line-height: 1.6; color: #a9afba; margin: 12px 0 18px; }
+.proto-group { margin-bottom: 16px; }
+.proto-label { font-size: 11px; letter-spacing: .04em; color: #8b919c; margin: 0 0 6px; text-transform: uppercase; }
+.proto-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.proto-seg button {
+  background: #2b2f38; color: #cfd4dd; border: 1px solid #3a3f4a;
+  border-radius: 999px; padding: 6px 12px; font-size: 12px;
+}
+.proto-seg button.active { background: #4B67B4; border-color: #4B67B4; color: #fff; }
+.proto-select {
+  width: 100%; background: #2b2f38; color: #e7eaf0; border: 1px solid #3a3f4a;
+  border-radius: 10px; padding: 8px 10px; font-size: 13px;
+}
+.proto-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+.proto-dots button {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; padding: 0;
+}
+.proto-dots button.active { border-color: #fff; }
+.proto-note { font-size: 11px; color: #8b919c; line-height: 1.6; }
+
+.proto-stage {
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 28px 24px 40px;
+}
+body[data-capture="1"] .proto-stage { padding: 0; }
+body[data-capture="1"] .device { box-shadow: none; border-radius: 0; }
+
+.device {
+  background: var(--page-bg-start);
+  background-image: linear-gradient(180deg, var(--page-bg-start) 0%, var(--page-bg-mid) 45%, var(--page-bg-end) 100%);
+  border-radius: 34px;
+  box-shadow: 0 24px 60px rgba(20, 28, 55, .28), 0 0 0 8px #14161b;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--on-surface);
+}
+.device[data-viewport="mobile"] { width: 360px; height: 800px; }
+.device[data-viewport="tablet"] { width: 1040px; height: 820px; border-radius: 26px; }
+.device[data-viewport="landscape"] { width: 800px; height: 360px; border-radius: 26px; }
+
+.statusbar {
+  height: 30px; flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; font-size: 12px; font-weight: 600; color: var(--on-surface);
+}
+.statusbar .sb-right { display: flex; gap: 6px; align-items: center; }
+.sb-dot { width: 9px; height: 9px; border-radius: 50%; background: #14161b; }
+
+.app { flex: 1; min-height: 0; display: flex; position: relative; }
+.pane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+
+.icon { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon.s { width: 16px; height: 16px; }
+.icon.l { width: 24px; height: 24px; }
+
+.circle-btn {
+  width: var(--c-icon-button-size); height: var(--c-icon-button-size);
+  border-radius: 999px; border: 1px solid var(--capsule-stroke);
+  background: var(--capsule-bg); color: var(--on-surface);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: var(--capsule-shadow); flex: none; padding: 0;
+}
+
+.topbar {
+  height: var(--c-top-bar-height); flex: none; display: flex; align-items: center;
+  gap: 8px; padding: 0 12px; overflow: hidden;
+}
+.topbar .spacer { flex: 1; }
+
+.title-capsule {
+  background: var(--capsule-bg); border: 1px solid var(--capsule-stroke);
+  border-radius: 18px; box-shadow: var(--capsule-shadow);
+  padding: 4px 12px; min-width: 0; display: flex; flex-direction: column; justify-content: center;
+  max-width: 170px; flex: 0 0 auto;
+}
+.title-capsule .t { font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-capsule .s { font-size: 11px; line-height: 14px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-capsule .s .dot { margin-right: 5px; vertical-align: middle; }
+
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-running); flex: none; display: inline-block; }
+.dot.idle { background: var(--on-surface-muted); }
+.dot.warn { background: var(--status-warning); }
+.dot.err { background: var(--status-error); }
+.dot.info { background: var(--status-info); }
+.dot.exp { background: var(--status-experimental); }
+
+.model-capsule {
+  background: var(--capsule-bg); border: 1px solid var(--capsule-stroke);
+  border-radius: 999px; box-shadow: var(--capsule-shadow);
+  height: var(--c-model-capsule-height); padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap;
+  flex: 0 1 auto; min-width: 0; overflow: hidden;
+}
+
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.scroll::-webkit-scrollbar { width: 0; }
+
+.msg-list { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+
+.bubble-user {
+  align-self: flex-end; max-width: 80%;
+  background: var(--bubble-user); color: var(--bubble-user-text);
+  border-radius: var(--radius-bubble-user); padding: 10px 14px;
+  font-size: var(--fs-body); line-height: var(--lh-body);
+}
+.bubble-queued {
+  align-self: flex-end; max-width: 80%;
+  background: var(--surface); color: var(--on-surface-muted);
+  border: 1px dashed var(--outline); border-radius: var(--radius-bubble-user);
+  padding: 10px 14px; font-size: var(--fs-body); line-height: var(--lh-body);
+}
+
+.reply { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--on-surface); }
+.reply p { margin: 0 0 8px; }
+.reply ul { margin: 0 0 8px; padding-left: 20px; }
+.reply li { margin-bottom: 4px; }
+.reply b { font-weight: 600; }
+.reply .code {
+  font-family: var(--font-mono); font-size: var(--fs-code);
+  background: var(--code-bg); color: var(--code-text);
+  border-radius: 6px; padding: 1px 6px;
+}
+
+.proc-row {
+  display: flex; align-items: center; gap: 8px;
+  min-height: var(--c-process-row-height); font-size: var(--fs-footnote);
+  color: var(--on-surface-variant);
+}
+.proc-row .chev { margin-left: auto; color: var(--on-surface-muted); }
+.proc-row.running { color: var(--on-surface); }
+.proc-row .step-tag {
+  font-size: 11px; color: var(--on-surface-muted); border: 1px solid var(--outline);
+  border-radius: 6px; padding: 0 5px; flex: none;
+}
+
+.summary-row {
+  display: flex; align-items: center; gap: 8px;
+  min-height: var(--c-summary-row-height); font-size: var(--fs-footnote);
+  color: var(--on-surface-variant);
+}
+.summary-row .chev { margin-left: auto; }
+
+.action-row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--c-action-row-height); color: var(--on-surface-muted); font-size: 12px;
+}
+.action-row .metric { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+  padding: var(--page-card-padding);
+}
+.card.tight { padding: var(--page-card-padding-compact); }
+.card-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-subhead); font-weight: 600; margin-bottom: 8px; }
+.card-head .metric { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--on-surface-variant); font-weight: 500; }
+
+.file-row { display: flex; align-items: center; gap: 12px; min-height: var(--c-file-row-height); }
+.file-tile {
+  width: var(--c-file-tile-size); height: var(--c-file-tile-size); border-radius: 12px;
+  background: var(--file-tile-bg); display: flex; align-items: center; justify-content: center; flex: none;
+  color: var(--primary);
+}
+.file-meta { min-width: 0; flex: 1; }
+.file-meta .n { font-size: var(--fs-subhead); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta .d { font-size: 12px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diff-add { color: var(--diff-add); font-family: var(--font-mono); font-size: 12px; }
+.diff-del { color: var(--diff-del); font-family: var(--font-mono); font-size: 12px; }
+.link-row { display: flex; align-items: center; gap: 6px; font-size: var(--fs-subhead); color: var(--primary); padding-top: 6px; }
+
+.input-dock { flex: none; padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+.queue-bar {
+  background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 14px;
+  padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--on-surface-variant);
+  box-shadow: var(--card-shadow); flex-wrap: wrap;
+}
+.queue-bar .label { white-space: nowrap; }
+.queue-bar .acts { margin-left: auto; display: flex; gap: 10px; }
+.queue-bar .acts button { background: none; border: none; color: var(--primary); font-size: 12px; padding: 0; white-space: nowrap; }
+
+.running-bar {
+  background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 12px;
+  height: var(--c-running-bar-height); padding: 0 12px; display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--on-surface-variant);
+}
+.running-bar .mono { font-family: var(--font-mono); color: var(--on-surface); }
+.running-bar .t { margin-left: auto; font-family: var(--font-mono); }
+
+.timeline-bar {
+  background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 12px;
+  height: var(--c-timeline-bar-height); padding: 0 12px; display: flex; align-items: center; gap: 8px;
+  font-size: 12px;
+}
+.timeline-bar .bar { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-sunken); overflow: hidden; }
+.timeline-bar .bar i { display: block; height: 100%; background: var(--primary); }
+
+.input-pill {
+  background: var(--input-bg); border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-input); box-shadow: var(--card-shadow);
+  min-height: var(--c-input-pill-height); display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px;
+}
+.input-pill .plus {
+  width: var(--c-plus-button-size); height: var(--c-plus-button-size); border-radius: 50%;
+  background: var(--surface-subtle); border: none; color: var(--on-surface-variant);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.input-pill .ph { flex: 1; font-size: var(--fs-body); color: var(--input-placeholder); min-width: 0; }
+.input-pill .ph.typing { color: var(--on-surface); }
+.input-pill .send {
+  width: var(--c-send-button-size); height: var(--c-send-button-size); border-radius: 50%;
+  border: none; background: var(--send-fill); color: var(--send-on);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.input-pill .send.stop { background: var(--primary); color: var(--on-primary); }
+.input-pill .mic { background: none; border: none; color: var(--on-surface-variant); padding: 0 4px; display: inline-flex; }
+
+.approval-card { border: 1px solid var(--status-warning); }
+.approval-card .cmd {
+  font-family: var(--font-mono); font-size: var(--fs-code); background: var(--code-bg); color: var(--code-text);
+  border-radius: 10px; padding: 8px 10px; margin: 8px 0; word-break: break-all;
+}
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  height: 36px; border-radius: 999px; padding: 0 14px; font-size: var(--fs-subhead);
+  border: 1px solid var(--outline); background: var(--surface); color: var(--on-surface);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+.btn.danger { color: var(--status-error); border-color: var(--status-error-container); background: var(--status-error-container); }
+.btn.ghost { background: none; border-color: transparent; color: var(--primary); }
+.btn.block { width: 100%; justify-content: center; height: 44px; }
+.btn.lg { height: 46px; font-size: var(--fs-body); }
+
+.sidebar {
+  width: var(--layout-sidebar-width); flex: none; display: flex; flex-direction: column;
+  background: var(--surface-subtle); border-right: 1px solid var(--outline-variant); min-height: 0;
+}
+.sidebar-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+.brand .mark {
+  width: 26px; height: 26px; border-radius: 9px; background: var(--primary); color: var(--on-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.sidebar-head .spacer { flex: 1; }
+.btn-new {
+  background: var(--primary); color: var(--on-primary); border: none; border-radius: 999px;
+  height: 36px; padding: 0 14px; font-size: var(--fs-subhead); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.search-box {
+  margin: 4px 14px 8px; height: var(--c-search-height); border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--outline-variant);
+  display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--on-surface-muted); font-size: var(--fs-subhead);
+}
+.chips { display: flex; gap: 8px; padding: 0 14px 8px; overflow-x: auto; }
+.chips::-webkit-scrollbar { height: 0; }
+.chip {
+  height: var(--c-filter-chip-height); border-radius: 999px; padding: 0 var(--c-filter-chip-padding-h);
+  background: var(--surface); border: 1px solid var(--outline-variant); color: var(--on-surface-variant);
+  font-size: 12px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none;
+}
+.chip.active { background: var(--on-surface); border-color: var(--on-surface); color: var(--surface); font-weight: 600; }
+.group-title { font-size: 12px; color: var(--on-surface-muted); padding: var(--page-group-title-top) 16px var(--page-group-title-bottom); }
+.session-item {
+  margin: 0 10px; border-radius: var(--radius-list-item); padding: 0 12px;
+  min-height: var(--c-list-item-height); display: flex; align-items: center; gap: 8px;
+  font-size: var(--fs-body); color: var(--on-surface);
+}
+.session-item.active { background: var(--selected); font-weight: 600; }
+.session-item .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-item .badge { font-size: 11px; color: var(--on-surface-muted); }
+.session-item .sub { font-size: 12px; color: var(--on-surface-variant); }
+.session-two { min-height: var(--c-list-item-height-two-line); flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+
+.sidebar-foot {
+  margin-top: auto; padding: 10px 14px 14px; display: flex; align-items: center; gap: 10px;
+  border-top: 1px solid var(--outline-variant);
+}
+.host-switch { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.host-switch .ico {
+  width: var(--c-host-icon-size); height: var(--c-host-icon-size); border-radius: 12px;
+  background: var(--accent-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; flex: none;
+}
+.host-switch .n { font-size: var(--fs-subhead); font-weight: 600; }
+.host-switch .s { font-size: 12px; color: var(--on-surface-variant); display: flex; align-items: center; gap: 5px; }
+.icon-btn-plain { background: none; border: none; color: var(--on-surface-variant); padding: 6px; display: inline-flex; border-radius: 10px; }
+
+.panel {
+  width: var(--layout-panel-width); flex: none; background: var(--surface);
+  border-left: 1px solid var(--outline-variant); display: flex; flex-direction: column; min-height: 0;
+}
+.panel-tabs { display: flex; align-items: center; gap: 4px; padding: 10px 12px 6px; }
+.tab {
+  background: none; border: none; font-size: var(--fs-subhead); color: var(--on-surface-variant);
+  padding: 6px 12px; border-radius: 999px;
+}
+.tab.active { background: var(--accent-soft); color: var(--primary); font-weight: 600; }
+.panel-tabs .spacer { flex: 1; }
+
+.kv { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: var(--fs-subhead); }
+.kv .k { color: var(--on-surface-variant); width: 92px; flex: none; }
+.kv .v { flex: 1; min-width: 0; text-align: right; color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv .v.link { color: var(--primary); }
+
+.section { padding: 0 16px; }
+.section-title { font-size: 12px; color: var(--on-surface-muted); padding: var(--page-section-title-top) 0 var(--page-section-title-bottom); }
+.list-card { background: var(--surface); border: 1px solid var(--outline-variant); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--card-shadow); }
+.row {
+  display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 52px;
+  font-size: var(--fs-body); border-bottom: 1px solid var(--separator);
+}
+.row:last-child { border-bottom: none; }
+.row .lead { color: var(--on-surface-variant); flex: none; display: inline-flex; }
+.row .txt { flex: 1; min-width: 0; }
+.row .txt .n { font-size: var(--fs-body); line-height: 21px; }
+.row .txt .d { font-size: 12px; color: var(--on-surface-variant); line-height: 17px; }
+.row .val { font-size: var(--fs-footnote); color: var(--on-surface-variant); white-space: nowrap; }
+.row .chev { color: var(--on-surface-muted); flex: none; }
+.row.danger .txt .n { color: var(--status-error); }
+.row.disabled { opacity: .5; }
+
+.page-head { padding: 6px 16px 4px; display: flex; align-items: center; gap: 10px; }
+.page-title { font-size: var(--fs-large-title); line-height: var(--lh-large-title); font-weight: 700; }
+.page-sub { font-size: var(--fs-footnote); color: var(--on-surface-variant); }
+
+.switch { width: 44px; height: 26px; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--outline); position: relative; flex: none; padding: 0; }
+.switch i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .16s; }
+.switch.on { background: var(--status-running); border-color: var(--status-running); }
+.switch.on i { transform: translateX(18px); }
+
+.seg { display: flex; background: var(--surface-sunken); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { flex: 1; height: 32px; border-radius: 999px; border: none; background: none; font-size: var(--fs-footnote); color: var(--on-surface-variant); }
+.seg button.active { background: var(--surface); color: var(--on-surface); font-weight: 600; box-shadow: var(--capsule-shadow); }
+
+.status-capsule {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; border-radius: 999px;
+  padding: 0 10px; font-size: 12px; background: var(--surface-subtle); color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant); white-space: nowrap;
+}
+.status-capsule.exp { color: var(--status-experimental); border: 1px dashed var(--status-experimental); background: var(--status-experimental-container); }
+
+.banner {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: var(--fs-footnote);
+  background: var(--surface); border-bottom: 1px solid var(--outline-variant); color: var(--on-surface);
+}
+.banner.err { background: var(--status-error-container); color: var(--status-error); }
+.banner.warn { background: var(--status-warning-container); color: var(--status-warning); }
+.banner.info { background: var(--status-info-container); color: var(--status-info); }
+.banner.off { background: var(--status-offline-container); color: var(--status-offline); }
+.banner .act { margin-left: auto; background: none; border: none; color: inherit; font-weight: 600; font-size: 12px; text-decoration: underline; white-space: nowrap; }
+
+.empty { text-align: center; padding: 64px 24px 24px; }
+.empty .ico { width: 64px; height: 64px; border-radius: 22px; background: var(--surface-subtle); color: var(--on-surface-muted); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.empty .t { font-size: var(--fs-headline); font-weight: 600; margin-bottom: 6px; }
+.empty .d { font-size: var(--fs-footnote); color: var(--on-surface-variant); line-height: 1.6; margin-bottom: 16px; }
+.empty .code-chip { display: inline-block; font-family: var(--font-mono); font-size: 12px; background: var(--surface-subtle); border: 1px solid var(--outline-variant); border-radius: 8px; padding: 3px 8px; margin-bottom: 12px; }
+
+.skeleton { background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--surface-sunken) 37%, var(--surface-subtle) 63%); background-size: 400% 100%; animation: shimmer 1.2s linear infinite; border-radius: 10px; }
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+.sheet-mask { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; z-index: 20; }
+.sheet {
+  width: 100%; background: var(--surface); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: 10px 16px 24px; max-height: 90%; overflow-y: auto; box-shadow: var(--floating-shadow);
+}
+.sheet .handle { width: var(--c-sheet-drag-handle-width); height: var(--c-sheet-drag-handle-height); border-radius: 3px; background: var(--outline); margin: 0 auto 10px; }
+.sheet-head { display: flex; align-items: center; padding: 4px 0 10px; }
+.sheet-head .t { font-size: var(--fs-title2); font-weight: 600; flex: 1; }
+
+.dialog-mask { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 24px; }
+.dialog { width: 100%; max-width: 320px; background: var(--surface); border-radius: var(--radius-dialog); padding: var(--c-dialog-padding); box-shadow: var(--floating-shadow); }
+.dialog .t { font-size: var(--fs-title2); font-weight: 600; margin-bottom: 8px; }
+.dialog .b { font-size: var(--fs-subhead); color: var(--on-surface-variant); line-height: 1.6; margin-bottom: 18px; }
+.dialog .acts { display: flex; flex-direction: column; gap: 8px; }
+
+.snackbar {
+  position: absolute; left: 16px; right: 16px; bottom: 84px; background: var(--inverse-surface); color: var(--inverse-on-surface);
+  border-radius: var(--c-snackbar-corner); min-height: var(--c-snackbar-height); padding: 10px 14px; font-size: var(--fs-footnote);
+  display: flex; align-items: center; gap: 10px; z-index: 40; box-shadow: var(--floating-shadow);
+}
+
+.bottom-nav {
+  height: var(--c-bottom-nav-height); flex: none; display: flex; align-items: center; justify-content: space-around;
+  background: var(--surface); border-top: 1px solid var(--outline-variant); padding: 0 8px;
+}
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--on-surface-muted); background: none; border: none; padding: 4px 10px; }
+.nav-item.active { color: var(--primary); font-weight: 600; }
+.nav-item .pill { width: 52px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+.nav-item.active .pill { background: var(--accent-soft); }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.tile {
+  background: var(--surface); border: 1px solid var(--outline-variant); border-radius: var(--radius-tile);
+  padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; box-shadow: var(--card-shadow);
+  font-size: var(--fs-footnote); color: var(--on-surface); text-align: left; min-height: 82px;
+}
+.tile .ico { width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; }
+.tile .d { font-size: 11px; color: var(--on-surface-variant); }
+
+.terminal { background: #14161b; color: #d7dbe4; font-family: var(--font-mono); font-size: var(--c-terminal-font-size); line-height: var(--c-terminal-row-height); padding: 12px; border-radius: 14px; }
+.terminal .p { color: #7fd1a8; }
+.terminal .m { color: #8b93a3; }
+
+.code-block { background: var(--code-bg); color: var(--code-text); border-radius: 12px; padding: 10px 12px; font-family: var(--font-mono); font-size: var(--fs-code); line-height: 19px; overflow-x: auto; white-space: pre; }
+
+.progress { height: 6px; border-radius: 3px; background: var(--surface-sunken); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--primary); }
+
+.honeycomb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hex {
+  background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 16px; padding: 10px;
+  font-size: 12px; box-shadow: var(--card-shadow); min-height: 76px;
+}
+.hex.busy { border-color: var(--status-running); }
+.hex .n { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.hex .s { color: var(--on-surface-variant); font-size: 11px; line-height: 1.5; }
+
+.webview-bar {
+  height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  background: var(--surface); border-bottom: 1px solid var(--outline-variant); font-size: 12px; color: var(--on-surface-variant);
+}
+.webview-bar .url { flex: 1; background: var(--surface-subtle); border-radius: 999px; padding: 5px 10px; font-family: var(--font-mono); font-size: 11px; }
+.web-page { flex: 1; min-height: 0; overflow-y: auto; background: #ffffff; color: #1f2228; }
+.web-topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px 6px; }
+.web-topbar .t { font-size: 17px; font-weight: 600; flex: 1; }
+.web-tabs { display: flex; gap: 18px; padding: 0 14px; border-bottom: 1px solid #e8eaf0; font-size: 14px; color: #8a909c; }
+.web-tabs .active { color: #1f2228; font-weight: 600; padding-bottom: 8px; border-bottom: 2px solid #1f2228; }
+.web-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 23px; }
+.web-bubble { align-self: flex-end; max-width: 82%; background: #eef1f8; border-radius: 16px; padding: 10px 14px; }
+.web-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8a909c; align-self: flex-end; }
+.web-fold { font-size: 13px; color: #6b7280; display: flex; align-items: center; gap: 6px; }
+.web-dock { border-top: 1px solid #e8eaf0; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.web-input { border: 1px solid #e3e6ee; border-radius: 14px; padding: 10px 12px; font-size: 14px; color: #9aa1ad; }
+.web-tools { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4b5563; }
+.web-tools .spacer { flex: 1; }
+.web-send { width: 34px; height: 34px; border-radius: 50%; background: #a9c0f5; color: #fff; display: flex; align-items: center; justify-content: center; border: none; }
+.web-status { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6b7280; }
+
+.ds-wrap { padding: 24px; background: #f4f6fb; color: #1f2228; min-height: 100%; }
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ds-swatch { border-radius: 12px; padding: 10px; font-size: 11px; font-family: var(--font-mono); border: 1px solid rgba(0,0,0,.08); }
+
+.capture-note { display: none; }
+body[data-capture="1"] .capture-note { display: none; }
+
+.device[data-viewport="tablet"] .msg-list,
+.device[data-viewport="tablet"] .input-dock > * {
+  max-width: var(--layout-max-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+.device[data-viewport="tablet"] .input-dock { align-items: center; }
+.device[data-viewport="landscape"] .msg-list { max-width: 640px; margin: 0 auto; }
+
+
+body[data-skin="glass"] .card,
+body[data-skin="glass"] .capsule,
+body[data-skin="glass"] .title-capsule,
+body[data-skin="glass"] .model-capsule,
+body[data-skin="glass"] .input-pill,
+body[data-skin="glass"] .sidebar {
+  backdrop-filter: blur(var(--blur-radius)) saturate(var(--blur-saturation));
+  -webkit-backdrop-filter: blur(var(--blur-radius)) saturate(var(--blur-saturation));
+}
+body[data-skin="glass"] .sheet,
+body[data-skin="glass"] .dialog {
+  backdrop-filter: blur(var(--blur-radius-large)) saturate(var(--blur-saturation));
+  -webkit-backdrop-filter: blur(var(--blur-radius-large)) saturate(var(--blur-saturation));
+}
+body[data-skin="glass"] .reply { padding: 10px 12px; border-radius: var(--radius-card); background: var(--surface); }
+body[data-skin="glass"] .statusbar { color: var(--on-surface); }
+body[data-skin="m3"] .title-capsule,
+body[data-skin="m3"] .model-capsule,
+body[data-skin="m3"] .circle-btn { box-shadow: var(--capsule-shadow); }
+
+
+</style>
+</head>
+<body data-skin="dshgo" data-theme="light" data-accent="wulan" data-viewport="mobile" data-capture="0">
+  <div class="proto-shell" id="protoShell"></div>
+  <script>
+window.DSH_TOKENS = {
+  "meta": {
+    "schemaVersion": "2.0",
+    "appVersion": "v0.1.1-ui-beta",
+    "docVersion": "v0.1.1-ui-beta",
+    "date": "2026-12-31",
+    "form": "DSH Go 形态为默认皮肤；另保留 Material 3 与 Liquid Glass 两套皮肤",
+    "skins": [
+      "dshgo",
+      "m3",
+      "glass"
+    ],
+    "accents": [
+      "wulan",
+      "daiqing",
+      "muzi",
+      "songshi",
+      "hupo",
+      "shimo"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "system"
+    ],
+    "decisions": [
+      "ADR-101",
+      "ADR-102",
+      "ADR-103",
+      "ADR-104",
+      "ADR-105",
+      "ADR-106",
+      "ADR-107"
+    ],
+    "decisionNotes": {
+      "ADR-101": "默认皮肤改为 DSH Go 形态；保留六套配色与明暗切换",
+      "ADR-102": "网页版由宿主另写前端，经 AIDL 调用沙盒内 DSH Linux 版 Android 移植版；移植版自身不带 Web 界面",
+      "ADR-103": "模块范围为全量模块（含蜂巢、宠物、伙伴小屋、酒馆、手机操控、自动化任务、DS Bot）",
+      "ADR-104": "不使用 DSH Go 的名称、Logo 与吉祥物素材；自有占位素材",
+      "ADR-105": "助手回复样式默认无框，可选卡片或左竖线",
+      "ADR-106": "保留 Material 3 与 Liquid Glass 两套皮肤；三套皮肤共用 DSH Go 信息架构，差异仅在材质层",
+      "ADR-107": "应用内 Linux 沙盒（DSH 可调用）按 DSH Go 本机运行环境对齐：Ubuntu + Node + DSH 运行时、SAF 目录共享、重置/卸载"
+    },
+    "stateList": [
+      "empty",
+      "loading",
+      "error",
+      "offline",
+      "unconfigured",
+      "permissionDenied",
+      "connecting",
+      "success",
+      "experimental",
+      "dangerConfirm",
+      "permissionExplain",
+      "logPreview"
+    ],
+    "defaultSkin": "dshgo"
+  },
+  "shared": {
+    "breakpoints": {
+      "compact": 0,
+      "medium": 600,
+      "expanded": 840
+    },
+    "layout": {
+      "sidebarWidth": 320,
+      "panelWidth": 360,
+      "maxContentWidth": 760,
+      "gridBase": 4
+    },
+    "spacing": {
+      "xs": 4,
+      "s": 8,
+      "m": 12,
+      "l": 16,
+      "xl": 24,
+      "xxl": 32
+    },
+    "page": {
+      "horizontalPadding": 16,
+      "cardPadding": 16,
+      "cardPaddingCompact": 12,
+      "cardGap": 12,
+      "listItemVerticalPadding": 10,
+      "sectionTitleTop": 20,
+      "sectionTitleBottom": 8,
+      "formFieldGap": 12,
+      "iconTextGap": 8,
+      "labelContentGap": 4,
+      "dialogPadding": 24,
+      "sheetPadding": 16,
+      "sheetBottomExtra": 24
+    },
+    "touchTargetMin": 48,
+    "iconSizes": {
+      "s": 16,
+      "m": 20,
+      "l": 24,
+      "xl": 32,
+      "empty": 64
+    },
+    "clamp": {
+      "chatFontSizeMin": 12,
+      "chatFontSizeMax": 32,
+      "chatFontSizeDefault": 16,
+      "fontScaleMax": 2.0
+    },
+    "skinSwitch": {
+      "crossfadeMs": 200,
+      "restartActivity": false,
+      "restartService": false,
+      "interruptStream": false
+    },
+    "blur": {
+      "maxLayersPerScreen": 2,
+      "scrollDowngrade": true,
+      "recoverDelayMs": 100
+    },
+    "dynamicColor": {
+      "supported": true,
+      "affects": [
+        "primary",
+        "primaryContainer",
+        "bubbleUser",
+        "selected"
+      ],
+      "neverAffects": [
+        "status",
+        "error"
+      ]
+    },
+    "stateList": [
+      "empty",
+      "loading",
+      "error",
+      "offline",
+      "unconfigured",
+      "permissionDenied",
+      "connecting",
+      "success",
+      "experimental",
+      "dangerConfirm",
+      "permissionExplain",
+      "logPreview"
+    ],
+    "screenshotStates": [
+      "default",
+      "empty",
+      "loading",
+      "error",
+      "offline",
+      "unconfigured",
+      "permissionDenied",
+      "connecting",
+      "experimental",
+      "dangerConfirm",
+      "permissionExplain",
+      "logPreview"
+    ],
+    "emptyStates": [
+      "sessions",
+      "search",
+      "hosts",
+      "apikeys",
+      "plugins",
+      "mcp",
+      "connectors",
+      "shares",
+      "schedules",
+      "bots",
+      "tavern",
+      "pets",
+      "companion",
+      "hive",
+      "files",
+      "terminal",
+      "sandbox",
+      "diagnostics",
+      "web"
+    ]
+  },
+  "skins": {
+    "dshgo": {
+      "light": {
+        "color": {
+          "pageBgStart": "#E6ECFF",
+          "pageBgMid": "#E9F0FE",
+          "pageBgEnd": "#EDEEF7",
+          "surface": "#FFFFFF",
+          "surfaceSubtle": "#F5F8FE",
+          "surfaceSunken": "#EEF2FB",
+          "surfaceSelected": "#F4F7FF",
+          "surfaceOverlay": "rgba(255,255,255,0.86)",
+          "onSurface": "#1F2228",
+          "onSurfaceVariant": "#5B6270",
+          "onSurfaceMuted": "#8A909C",
+          "outline": "rgba(31,34,40,0.10)",
+          "outlineVariant": "rgba(31,34,40,0.06)",
+          "separator": "rgba(31,34,40,0.08)",
+          "scrim": "rgba(16,18,22,0.42)",
+          "inverseSurface": "#1F2228",
+          "inverseOnSurface": "#FFFFFF",
+          "codeBg": "#F2F5FC",
+          "codeText": "#2B3350",
+          "fileTileBg": "#F3F6FD",
+          "diffAdd": "#1F8A54",
+          "diffDel": "#C93A3A",
+          "capsuleBg": "#FFFFFF",
+          "capsuleStroke": "rgba(31,34,40,0.06)",
+          "inputBg": "#FFFFFF",
+          "inputPlaceholder": "#8A909C",
+          "cardShadow": "0 6px 20px rgba(40,60,120,0.08)",
+          "capsuleShadow": "0 2px 10px rgba(40,60,120,0.10)",
+          "floatingShadow": "0 12px 32px rgba(30,45,95,0.16)"
+        },
+        "status": {
+          "running": "#1F9D62",
+          "runningContainer": "#D8F3E4",
+          "success": "#1F9D62",
+          "successContainer": "#D8F3E4",
+          "warning": "#A96A00",
+          "warningContainer": "#FFE9C4",
+          "error": "#D14343",
+          "errorContainer": "#FADAD8",
+          "info": "#4B67B4",
+          "infoContainer": "#DCE6FD",
+          "experimental": "#736291",
+          "experimentalContainer": "#E8E1F6",
+          "offline": "#7A808C",
+          "offlineContainer": "#E5E7EC",
+          "pending": "#4B67B4",
+          "pendingContainer": "#DCE6FD"
+        }
+      },
+      "dark": {
+        "color": {
+          "pageBgStart": "#17191E",
+          "pageBgMid": "#1B1E24",
+          "pageBgEnd": "#1F2228",
+          "surface": "#292C34",
+          "surfaceSubtle": "#2F333C",
+          "surfaceSunken": "#22252C",
+          "surfaceSelected": "#343946",
+          "surfaceOverlay": "rgba(41,44,52,0.88)",
+          "onSurface": "#ECEEF3",
+          "onSurfaceVariant": "#A9AFBA",
+          "onSurfaceMuted": "#7E8592",
+          "outline": "rgba(255,255,255,0.12)",
+          "outlineVariant": "rgba(255,255,255,0.07)",
+          "separator": "rgba(255,255,255,0.08)",
+          "scrim": "rgba(0,0,0,0.58)",
+          "inverseSurface": "#ECEEF3",
+          "inverseOnSurface": "#1F2228",
+          "codeBg": "#22262E",
+          "codeText": "#C9D4F2",
+          "fileTileBg": "#30343D",
+          "diffAdd": "#5BD19A",
+          "diffDel": "#FF7B7B",
+          "capsuleBg": "#2F333C",
+          "capsuleStroke": "rgba(255,255,255,0.08)",
+          "inputBg": "#2F333C",
+          "inputPlaceholder": "#7E8592",
+          "cardShadow": "0 6px 20px rgba(0,0,0,0.32)",
+          "capsuleShadow": "0 2px 10px rgba(0,0,0,0.34)",
+          "floatingShadow": "0 12px 32px rgba(0,0,0,0.46)"
+        },
+        "status": {
+          "running": "#5BD19A",
+          "runningContainer": "#1E3A2E",
+          "success": "#5BD19A",
+          "successContainer": "#1E3A2E",
+          "warning": "#F0B354",
+          "warningContainer": "#3D2F14",
+          "error": "#FF7B7B",
+          "errorContainer": "#43201F",
+          "info": "#93A9EA",
+          "infoContainer": "#252D46",
+          "experimental": "#BBAADD",
+          "experimentalContainer": "#2E2A3F",
+          "offline": "#9AA1AD",
+          "offlineContainer": "#2E323B",
+          "pending": "#93A9EA",
+          "pendingContainer": "#252D46"
+        }
+      },
+      "accents": {
+        "wulan": {
+          "name": "雾蓝",
+          "light": {
+            "primary": "#4B67B4",
+            "onPrimary": "#FFFFFF",
+            "primaryContainer": "#DCE6FD",
+            "onPrimaryContainer": "#1B2A52",
+            "bubbleUser": "#D2DFFD",
+            "bubbleUserText": "#1B2440",
+            "accentSoft": "#EAF0FE",
+            "selected": "#F4F7FF",
+            "sendFill": "#A9C0F5",
+            "sendOn": "#FFFFFF"
+          },
+          "dark": {
+            "primary": "#93A9EA",
+            "onPrimary": "#101216",
+            "primaryContainer": "#2A3350",
+            "onPrimaryContainer": "#DCE6FD",
+            "bubbleUser": "#2C3757",
+            "bubbleUserText": "#E4EBFF",
+            "accentSoft": "#262C40",
+            "selected": "#2B3247",
+            "sendFill": "#3E4E7C",
+            "sendOn": "#E4EBFF"
+          }
+        },
+        "daiqing": {
+          "name": "黛青",
+          "light": {
+            "primary": "#236185",
+            "onPrimary": "#FFFFFF",
+            "primaryContainer": "#D8E9F3",
+            "onPrimaryContainer": "#0E2C3D",
+            "bubbleUser": "#D3E7F2",
+            "bubbleUserText": "#0E2633",
+            "accentSoft": "#E8F2F8",
+            "selected": "#F1F8FB",
+            "sendFill": "#8FBBD3",
+            "sendOn": "#FFFFFF"
+          },
+          "dark": {
+            "primary": "#74B8DA",
+            "onPrimary": "#0B1418",
+            "primaryContainer": "#1B3646",
+            "onPrimaryContainer": "#D8E9F3",
+            "bubbleUser": "#1C394A",
+            "bubbleUserText": "#DDF0FA",
+            "accentSoft": "#1A2C36",
+            "selected": "#1F323F",
+            "sendFill": "#2C566E",
+            "sendOn": "#DDF0FA"
+          }
+        },
+        "muzi": {
+          "name": "暮紫",
+          "light": {
+            "primary": "#736291",
+            "onPrimary": "#FFFFFF",
+            "primaryContainer": "#E6E0F2",
+            "onPrimaryContainer": "#2E2440",
+            "bubbleUser": "#E2DBF0",
+            "bubbleUserText": "#2A2140",
+            "accentSoft": "#F0ECF8",
+            "selected": "#F7F4FC",
+            "sendFill": "#B8AAD3",
+            "sendOn": "#FFFFFF"
+          },
+          "dark": {
+            "primary": "#BBAADD",
+            "onPrimary": "#141018",
+            "primaryContainer": "#332B45",
+            "onPrimaryContainer": "#E6E0F2",
+            "bubbleUser": "#352D48",
+            "bubbleUserText": "#EDE7F8",
+            "accentSoft": "#292436",
+            "selected": "#302A40",
+            "sendFill": "#4B4070",
+            "sendOn": "#EDE7F8"
+          }
+        },
+        "songshi": {
+          "name": "松石",
+          "light": {
+            "primary": "#347770",
+            "onPrimary": "#FFFFFF",
+            "primaryContainer": "#D6EBE7",
+            "onPrimaryContainer": "#12332F",
+            "bubbleUser": "#D1E9E4",
+            "bubbleUserText": "#12302C",
+            "accentSoft": "#E7F4F1",
+            "selected": "#F1F9F7",
+            "sendFill": "#93C6BE",
+            "sendOn": "#FFFFFF"
+          },
+          "dark": {
+            "primary": "#74C8BC",
+            "onPrimary": "#0A1614",
+            "primaryContainer": "#17332F",
+            "onPrimaryContainer": "#D6EBE7",
+            "bubbleUser": "#183632",
+            "bubbleUserText": "#DDF3EF",
+            "accentSoft": "#172A28",
+            "selected": "#1B332F",
+            "sendFill": "#2A5A53",
+            "sendOn": "#DDF3EF"
+          }
+        },
+        "hupo": {
+          "name": "琥珀",
+          "light": {
+            "primary": "#8E6636",
+            "onPrimary": "#FFFFFF",
+            "primaryContainer": "#F1E4D2",
+            "onPrimaryContainer": "#3A2810",
+            "bubbleUser": "#EFE0C9",
+            "bubbleUserText": "#35240E",
+            "accentSoft": "#F7EFE2",
+            "selected": "#FBF6EE",
+            "sendFill": "#D3B48B",
+            "sendOn": "#FFFFFF"
+          },
+          "dark": {
+            "primary": "#E0B67E",
+            "onPrimary": "#17110A",
+            "primaryContainer": "#3A2C17",
+            "onPrimaryContainer": "#F1E4D2",
+            "bubbleUser": "#3C2E19",
+            "bubbleUserText": "#F6EBDD",
+            "accentSoft": "#2C2419",
+            "selected": "#34291B",
+            "sendFill": "#5E4A2B",
+            "sendOn": "#F6EBDD"
+          }
+        },
+        "shimo": {
+          "name": "石墨",
+          "light": {
+            "primary": "#2B2F37",
+            "onPrimary": "#FFFFFF",
+            "primaryContainer": "#DFE2E8",
+            "onPrimaryContainer": "#14161B",
+            "bubbleUser": "#DCDFE6",
+            "bubbleUserText": "#171A1F",
+            "accentSoft": "#ECEEF2",
+            "selected": "#F3F4F7",
+            "sendFill": "#9AA0AB",
+            "sendOn": "#FFFFFF"
+          },
+          "dark": {
+            "primary": "#D3D7DF",
+            "onPrimary": "#101216",
+            "primaryContainer": "#33363E",
+            "onPrimaryContainer": "#ECEEF3",
+            "bubbleUser": "#353841",
+            "bubbleUserText": "#ECEEF3",
+            "accentSoft": "#2A2D34",
+            "selected": "#30333B",
+            "sendFill": "#4A4E58",
+            "sendOn": "#ECEEF3"
+          }
+        }
+      },
+      "typography": {
+        "largeTitle": {
+          "size": 28,
+          "lineHeight": 34,
+          "weight": 700,
+          "family": "default"
+        },
+        "title1": {
+          "size": 22,
+          "lineHeight": 28,
+          "weight": 600,
+          "family": "default"
+        },
+        "title2": {
+          "size": 20,
+          "lineHeight": 26,
+          "weight": 600,
+          "family": "default"
+        },
+        "headline": {
+          "size": 17,
+          "lineHeight": 22,
+          "weight": 600,
+          "family": "default"
+        },
+        "body": {
+          "size": 16,
+          "lineHeight": 24,
+          "weight": 400,
+          "family": "default"
+        },
+        "callout": {
+          "size": 15,
+          "lineHeight": 21,
+          "weight": 400,
+          "family": "default"
+        },
+        "subhead": {
+          "size": 14,
+          "lineHeight": 20,
+          "weight": 400,
+          "family": "default"
+        },
+        "footnote": {
+          "size": 13,
+          "lineHeight": 18,
+          "weight": 400,
+          "family": "default"
+        },
+        "caption": {
+          "size": 12,
+          "lineHeight": 16,
+          "weight": 400,
+          "family": "default"
+        },
+        "label": {
+          "size": 12,
+          "lineHeight": 16,
+          "weight": 600,
+          "family": "default"
+        },
+        "code": {
+          "size": 13,
+          "lineHeight": 19,
+          "weight": 400,
+          "family": "mono"
+        },
+        "metric": {
+          "size": 13,
+          "lineHeight": 18,
+          "weight": 500,
+          "family": "mono"
+        }
+      },
+      "shape": {
+        "xs": 6,
+        "sm": 10,
+        "md": 14,
+        "lg": 18,
+        "xl": 24,
+        "sheet": 28,
+        "dialog": 24,
+        "full": 999,
+        "card": 18,
+        "capsule": 999,
+        "input": 999,
+        "bubbleUser": [
+          20,
+          20,
+          6,
+          20
+        ],
+        "bubbleAssistant": [
+          18,
+          18,
+          18,
+          6
+        ],
+        "listItem": 12,
+        "tile": 14,
+        "continuousCorner": true
+      },
+      "components": {
+        "topBarHeight": 56,
+        "topBarHeightTablet": 60,
+        "titleCapsuleHeight": 36,
+        "capsulePaddingH": 12,
+        "modelCapsuleHeight": 36,
+        "iconButtonSize": 40,
+        "iconButtonCorner": 999,
+        "sidebarWidth": 320,
+        "sidebarWidthExpanded": 320,
+        "panelWidth": 360,
+        "listItemHeight": 44,
+        "listItemHeightTwoLine": 56,
+        "listItemPaddingH": 12,
+        "listItemGap": 2,
+        "filterChipHeight": 28,
+        "filterChipPaddingH": 12,
+        "groupTitleTop": 16,
+        "groupTitleBottom": 6,
+        "searchHeight": 40,
+        "searchCorner": 999,
+        "bubbleUserMaxWidthRatio": 0.8,
+        "bubbleAssistantMaxWidthRatio": 1.0,
+        "bubblePadding": 12,
+        "bubbleGap": 12,
+        "replyStyleDefault": "none",
+        "replyStyleOptions": [
+          "none",
+          "card",
+          "bar"
+        ],
+        "processRowHeight": 30,
+        "summaryRowHeight": 34,
+        "actionRowHeight": 32,
+        "actionIconSize": 18,
+        "fileCardCorner": 18,
+        "fileRowHeight": 56,
+        "fileTileSize": 40,
+        "diffRowHeight": 48,
+        "inputPillHeight": 52,
+        "inputMinHeight": 52,
+        "inputMaxLines": 6,
+        "plusButtonSize": 40,
+        "sendButtonSize": 36,
+        "queueBarHeight": 48,
+        "runningBarHeight": 38,
+        "timelineBarHeight": 36,
+        "approvalCardCorner": 18,
+        "hostRowHeight": 64,
+        "hostIconSize": 36,
+        "sheetCorner": 28,
+        "sheetMaxHeightRatio": 0.9,
+        "sheetDragHandleWidth": 36,
+        "sheetDragHandleHeight": 5,
+        "dialogCorner": 24,
+        "dialogMaxWidth": 560,
+        "dialogPadding": 24,
+        "snackbarHeight": 48,
+        "snackbarCorner": 14,
+        "bannerHeight": 40,
+        "bottomNavHeight": 64,
+        "bottomNavItemCount": 4,
+        "terminalRowHeight": 22,
+        "terminalFontSize": 13,
+        "touchTargetMin": 48,
+        "maxContentWidth": 760,
+        "readingColumnWidth": 720,
+        "blurRadius": 20,
+        "blurSaturation": 1.6,
+        "maxBlurLayers": 2
+      },
+      "motion": {
+        "durationPress": 90,
+        "durationShort": 160,
+        "durationMedium": 240,
+        "durationLong": 320,
+        "durationDialog": 220,
+        "durationSheet": 300,
+        "durationPage": 320,
+        "durationShimmer": 1200,
+        "easingStandard": "FastOutSlowIn",
+        "easingPress": "Linear",
+        "maxDuration": 400,
+        "reduceMotion": "fade150"
+      },
+      "material": {
+        "materialKind": "SOFT_GLASS",
+        "blurRadius": 20,
+        "blurRadiusLarge": 28,
+        "saturation": 1.6,
+        "capsuleFill": "surface",
+        "cardFill": "surface",
+        "overlayFill": "surfaceOverlay",
+        "strokeWidth": 1.0,
+        "highlightAlpha": 0.6,
+        "maxBlurLayers": 2,
+        "degradeStatic": "API<31 或低内存时取消模糊，保留半透明填充 + 1dp 描边"
+      },
+      "degrade": {
+        "reducedTransparency": "关闭模糊与半透明，填充改 surface，描边 1dp",
+        "autoOff": [
+          "highContrastText",
+          "talkBack",
+          "fontScale>=1.5",
+          "isLowRamDevice",
+          "api<31"
+        ],
+        "scrollBlur": "滚动中降级为半透明纯色，停止 100ms 后恢复",
+        "lowRamNotice": "首次进入提示已自动简化玻璃效果"
+      },
+      "name": "dshgo"
+    },
+    "m3": {
+      "name": "material3",
+      "light": {
+        "color": {
+          "pageBgStart": "#FAFAFC",
+          "pageBgMid": "#FAFAFC",
+          "pageBgEnd": "#F4F5F9",
+          "surface": "#FFFFFF",
+          "surfaceSubtle": "#F4F5F9",
+          "surfaceSunken": "#EEF0F6",
+          "surfaceSelected": "#DCE3F9",
+          "surfaceOverlay": "rgba(250,250,252,0.92)",
+          "onSurface": "#14161C",
+          "onSurfaceVariant": "#454A57",
+          "onSurfaceMuted": "#767A87",
+          "outline": "#767A87",
+          "outlineVariant": "#C5C8D4",
+          "separator": "rgba(20,22,28,0.12)",
+          "scrim": "rgba(0,0,0,0.42)",
+          "inverseSurface": "#2F323D",
+          "inverseOnSurface": "#EFF0F6",
+          "codeBg": "#EEF0F6",
+          "codeText": "#14161C",
+          "fileTileBg": "#EEF0F6",
+          "diffAdd": "#146C2E",
+          "diffDel": "#B3261E",
+          "capsuleBg": "#FFFFFF",
+          "capsuleStroke": "#C5C8D4",
+          "inputBg": "#FFFFFF",
+          "inputPlaceholder": "#767A87",
+          "cardShadow": "0 1px 2px rgba(0,0,0,0.08)",
+          "capsuleShadow": "0 1px 2px rgba(0,0,0,0.06)",
+          "floatingShadow": "0 6px 20px rgba(0,0,0,0.16)",
+          "primary": "#2C5BF5",
+          "onPrimary": "#FFFFFF",
+          "primaryContainer": "#DDE4FF",
+          "onPrimaryContainer": "#0A1F6B",
+          "bubbleUser": "#DDE4FF",
+          "bubbleUserText": "#0A1F6B",
+          "accentSoft": "#E4EAFF",
+          "selected": "#DCE3F9",
+          "sendFill": "#2C5BF5",
+          "sendOn": "#FFFFFF"
+        },
+        "status": {
+          "running": "#146C2E",
+          "runningContainer": "#C4EED0",
+          "success": "#146C2E",
+          "successContainer": "#C4EED0",
+          "warning": "#7A5900",
+          "warningContainer": "#FFDF9E",
+          "error": "#B3261E",
+          "errorContainer": "#F9DEDC",
+          "info": "#1F5C99",
+          "infoContainer": "#D3E4FF",
+          "experimental": "#6C4BD1",
+          "experimentalContainer": "#E9DDFF",
+          "offline": "#5F6368",
+          "offlineContainer": "#E3E3E8",
+          "pending": "#1F5C99",
+          "pendingContainer": "#D3E4FF"
+        }
+      },
+      "dark": {
+        "color": {
+          "pageBgStart": "#111318",
+          "pageBgMid": "#111318",
+          "pageBgEnd": "#171920",
+          "surface": "#1B1D24",
+          "surfaceSubtle": "#171920",
+          "surfaceSunken": "#252832",
+          "surfaceSelected": "#37415A",
+          "surfaceOverlay": "rgba(17,19,24,0.92)",
+          "onSurface": "#E3E4EA",
+          "onSurfaceVariant": "#C5C8D4",
+          "onSurfaceMuted": "#8E919E",
+          "outline": "#8E919E",
+          "outlineVariant": "#44474F",
+          "separator": "rgba(255,255,255,0.12)",
+          "scrim": "rgba(0,0,0,0.58)",
+          "inverseSurface": "#E3E4EA",
+          "inverseOnSurface": "#1B1D24",
+          "codeBg": "#252832",
+          "codeText": "#E3E4EA",
+          "fileTileBg": "#252832",
+          "diffAdd": "#8FD6A4",
+          "diffDel": "#F2B8B5",
+          "capsuleBg": "#252832",
+          "capsuleStroke": "#44474F",
+          "inputBg": "#1B1D24",
+          "inputPlaceholder": "#8E919E",
+          "cardShadow": "0 1px 2px rgba(0,0,0,0.4)",
+          "capsuleShadow": "0 1px 2px rgba(0,0,0,0.4)",
+          "floatingShadow": "0 6px 20px rgba(0,0,0,0.5)",
+          "primary": "#B4C3FF",
+          "onPrimary": "#102A86",
+          "primaryContainer": "#2A47B8",
+          "onPrimaryContainer": "#DDE4FF",
+          "bubbleUser": "#2A47B8",
+          "bubbleUserText": "#DDE4FF",
+          "accentSoft": "#232B45",
+          "selected": "#37415A",
+          "sendFill": "#B4C3FF",
+          "sendOn": "#102A86"
+        },
+        "status": {
+          "running": "#8FD6A4",
+          "runningContainer": "#0F3D1E",
+          "success": "#8FD6A4",
+          "successContainer": "#0F3D1E",
+          "warning": "#F0C55C",
+          "warningContainer": "#46340A",
+          "error": "#F2B8B5",
+          "errorContainer": "#8C1D18",
+          "info": "#A8C8F0",
+          "infoContainer": "#17395C",
+          "experimental": "#D0BCFF",
+          "experimentalContainer": "#3A2A66",
+          "offline": "#B0B4BA",
+          "offlineContainer": "#2A2D33",
+          "pending": "#A8C8F0",
+          "pendingContainer": "#17395C"
+        }
+      },
+      "shape": {
+        "card": 12,
+        "input": 12,
+        "dialog": 28,
+        "sheet": 28,
+        "tile": 12,
+        "listItem": 8,
+        "bubbleUser": [
+          16,
+          16,
+          4,
+          16
+        ],
+        "bubbleAssistant": [
+          16,
+          16,
+          16,
+          4
+        ],
+        "capsule": 999,
+        "continuousCorner": false
+      }
+    },
+    "glass": {
+      "name": "glass",
+      "light": {
+        "color": {
+          "pageBgStart": "#F2F2F7",
+          "pageBgMid": "#EEEEF4",
+          "pageBgEnd": "#E9EAF0",
+          "surface": "rgba(255,255,255,0.62)",
+          "surfaceSubtle": "rgba(255,255,255,0.45)",
+          "surfaceSunken": "rgba(120,120,128,0.12)",
+          "surfaceSelected": "rgba(255,255,255,0.80)",
+          "surfaceOverlay": "rgba(255,255,255,0.78)",
+          "onSurface": "rgba(0,0,0,0.92)",
+          "onSurfaceVariant": "rgba(60,60,67,0.60)",
+          "onSurfaceMuted": "rgba(60,60,67,0.42)",
+          "outline": "rgba(0,0,0,0.10)",
+          "outlineVariant": "rgba(255,255,255,0.55)",
+          "separator": "rgba(60,60,67,0.18)",
+          "scrim": "rgba(0,0,0,0.30)",
+          "inverseSurface": "rgba(28,28,30,0.90)",
+          "inverseOnSurface": "#FFFFFF",
+          "codeBg": "rgba(120,120,128,0.12)",
+          "codeText": "rgba(0,0,0,0.92)",
+          "fileTileBg": "rgba(255,255,255,0.50)",
+          "diffAdd": "#34C759",
+          "diffDel": "#FF3B30",
+          "capsuleBg": "rgba(255,255,255,0.62)",
+          "capsuleStroke": "rgba(255,255,255,0.85)",
+          "inputBg": "rgba(255,255,255,0.62)",
+          "inputPlaceholder": "rgba(60,60,67,0.30)",
+          "cardShadow": "0 8px 24px rgba(0,0,0,0.12)",
+          "capsuleShadow": "0 4px 14px rgba(0,0,0,0.08)",
+          "floatingShadow": "0 10px 30px rgba(0,0,0,0.14)",
+          "primary": "#007AFF",
+          "onPrimary": "#FFFFFF",
+          "primaryContainer": "rgba(0,122,255,0.14)",
+          "onPrimaryContainer": "rgba(0,0,0,0.92)",
+          "bubbleUser": "#007AFF",
+          "bubbleUserText": "#FFFFFF",
+          "accentSoft": "rgba(0,122,255,0.12)",
+          "selected": "rgba(255,255,255,0.80)",
+          "sendFill": "#007AFF",
+          "sendOn": "#FFFFFF"
+        },
+        "status": {
+          "running": "#34C759",
+          "runningContainer": "rgba(52,199,89,0.14)",
+          "success": "#34C759",
+          "successContainer": "rgba(52,199,89,0.14)",
+          "warning": "#FF9F0A",
+          "warningContainer": "rgba(255,159,10,0.14)",
+          "error": "#FF3B30",
+          "errorContainer": "rgba(255,59,48,0.14)",
+          "info": "#0A84FF",
+          "infoContainer": "rgba(10,132,255,0.14)",
+          "experimental": "#AF52DE",
+          "experimentalContainer": "rgba(175,82,222,0.14)",
+          "offline": "#8E8E93",
+          "offlineContainer": "rgba(142,142,147,0.14)",
+          "pending": "#0A84FF",
+          "pendingContainer": "rgba(10,132,255,0.14)"
+        }
+      },
+      "dark": {
+        "color": {
+          "pageBgStart": "#0B0C10",
+          "pageBgMid": "#101116",
+          "pageBgEnd": "#15161C",
+          "surface": "rgba(30,32,38,0.55)",
+          "surfaceSubtle": "rgba(30,32,38,0.40)",
+          "surfaceSunken": "rgba(255,255,255,0.08)",
+          "surfaceSelected": "rgba(255,255,255,0.12)",
+          "surfaceOverlay": "rgba(36,38,46,0.70)",
+          "onSurface": "rgba(255,255,255,0.92)",
+          "onSurfaceVariant": "rgba(235,235,245,0.62)",
+          "onSurfaceMuted": "rgba(235,235,245,0.45)",
+          "outline": "rgba(255,255,255,0.18)",
+          "outlineVariant": "rgba(255,255,255,0.12)",
+          "separator": "rgba(84,84,88,0.60)",
+          "scrim": "rgba(0,0,0,0.50)",
+          "inverseSurface": "rgba(240,240,245,0.94)",
+          "inverseOnSurface": "#1C1C1E",
+          "codeBg": "rgba(255,255,255,0.08)",
+          "codeText": "rgba(255,255,255,0.92)",
+          "fileTileBg": "rgba(255,255,255,0.10)",
+          "diffAdd": "#30D158",
+          "diffDel": "#FF453A",
+          "capsuleBg": "rgba(30,32,38,0.55)",
+          "capsuleStroke": "rgba(255,255,255,0.18)",
+          "inputBg": "rgba(30,32,38,0.55)",
+          "inputPlaceholder": "rgba(235,235,245,0.30)",
+          "cardShadow": "0 8px 24px rgba(0,0,0,0.40)",
+          "capsuleShadow": "0 4px 14px rgba(0,0,0,0.30)",
+          "floatingShadow": "0 10px 30px rgba(0,0,0,0.44)",
+          "primary": "#0A84FF",
+          "onPrimary": "#FFFFFF",
+          "primaryContainer": "rgba(10,132,255,0.22)",
+          "onPrimaryContainer": "rgba(255,255,255,0.92)",
+          "bubbleUser": "#0A84FF",
+          "bubbleUserText": "#FFFFFF",
+          "accentSoft": "rgba(10,132,255,0.18)",
+          "selected": "rgba(255,255,255,0.12)",
+          "sendFill": "#0A84FF",
+          "sendOn": "#FFFFFF"
+        },
+        "status": {
+          "running": "#30D158",
+          "runningContainer": "rgba(48,209,88,0.20)",
+          "success": "#30D158",
+          "successContainer": "rgba(48,209,88,0.20)",
+          "warning": "#FFD60A",
+          "warningContainer": "rgba(255,214,10,0.20)",
+          "error": "#FF453A",
+          "errorContainer": "rgba(255,69,58,0.20)",
+          "info": "#64D2FF",
+          "infoContainer": "rgba(100,210,255,0.20)",
+          "experimental": "#BF5AF2",
+          "experimentalContainer": "rgba(191,90,242,0.20)",
+          "offline": "#8E8E93",
+          "offlineContainer": "rgba(142,142,147,0.20)",
+          "pending": "#64D2FF",
+          "pendingContainer": "rgba(100,210,255,0.20)"
+        }
+      },
+      "shape": {
+        "card": 20,
+        "input": 16,
+        "dialog": 24,
+        "sheet": 28,
+        "tile": 16,
+        "listItem": 12,
+        "bubbleUser": [
+          20,
+          20,
+          6,
+          20
+        ],
+        "bubbleAssistant": [
+          20,
+          20,
+          20,
+          6
+        ],
+        "capsule": 999,
+        "continuousCorner": true
+      }
+    }
+  }
+};
+
+</script>
+  <script>
+(function () {
+  const T = window.DSH_TOKENS;
+
+  const ICONS = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+    more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    moreH: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+    stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>',
+    chevR: '<path d="M9 6l6 6-6 6"/>',
+    chevD: '<path d="M6 9l6 6 6-6"/>',
+    chevU: '<path d="M6 15l6-6 6 6"/>',
+    chevUD: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+    arrowL: '<path d="M15 5l-7 7 7 7"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4V5z"/>',
+    terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/>',
+    folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    plugin: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+    share: '<circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="M8 11l7-4M8 13l7 4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    laptop: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
+    server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+    refresh: '<path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/>',
+    bell: '<path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 004 0"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    edit: '<path d="M4 20h4L20 8l-4-4L4 16v4z"/>',
+    star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+    pin: '<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 14v7"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+    clip: '<path d="M20 11.5l-8 8a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8"/>',
+    play: '<path d="M8 5l11 7-11 7V5z"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    upload: '<path d="M12 20V9M7 12l5-5 5 5M5 4h14"/>',
+    code: '<path d="M9 8l-5 4 5 4M15 8l5 4-5 4"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.6c2.8.3 5 2.2 5 5.4"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    bot: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
+    book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/>',
+    heart: '<path d="M12 20s-7-4.4-7-9.5A4 4 0 0112 7a4 4 0 017 3.5C19 15.6 12 20 12 20z"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
+    link: '<path d="M10 14a4 4 0 006 .5l2-2a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-6-.5l-2 2A4 4 0 0011.7 17l1-1"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM19 14h2M14 19v2"/>',
+    key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M17 5l3 3"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.4 8.3-8 9.5C7.4 20.3 4 17 4 12V6l8-3z"/>',
+    warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    filter: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
+    sort: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+    moon: '<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+    palette: '<path d="M12 3a9 9 0 100 18c1.7 0 2.5-1.2 2.5-2.4 0-1.4-1-2-1-3.3 0-1.2 1-2.1 2.3-2.1H18a3 3 0 003-3c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8.5" r="1"/>',
+    rocket: '<path d="M12 3c3.5 2 5.5 5.5 5.5 9.5L12 18l-5.5-5.5C6.5 8.5 8.5 5 12 3z"/><path d="M9 18l-2 3M15 18l2 3"/>',
+    activity: '<path d="M3 12h4l2.5-7 5 14 2.5-7h4"/>',
+    db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    thumbUp: '<path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 013 2v4h4a2 2 0 012 2.4l-1.2 6A2 2 0 0117 20H7"/>',
+    thumbDown: '<path d="M17 13V4h3v9zM17 13l-4 7a2 2 0 01-3-2v-4H6a2 2 0 01-2-2.4l1.2-6A2 2 0 017 4h10"/>',
+    comment: '<path d="M4 5h16v11H9l-5 4V5z"/>',
+    cpu: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+    wifi: '<path d="M3 9a14 14 0 0118 0M6.5 12.5a9 9 0 0111 0M10 16a4 4 0 014 0M12 19h.01"/>',
+    split: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/>',
+    expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    history: '<path d="M4 12a8 8 0 108-8H6"/><path d="M6 4v4h4M12 8v4l3 2"/>',
+    send2: '<path d="M4 12l16-8-6 16-3-7z"/>',
+    at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-4 8"/>',
+    hash: '<path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"/>',
+    speed: '<path d="M12 15l4-5"/><path d="M4 18a9 9 0 1116 0"/>',
+    memory: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11v2M11 11v2M15 11v2"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+    folderOpen: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v2H3z"/><path d="M3 11h18l-2 8H5z"/>',
+    wave: '<path d="M4 12h2l2-5 3 10 3-8 2 3h4"/>',
+    camera: '<rect x="3" y="7" width="18" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8 7l1.5-2h5L16 7"/>',
+    video: '<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10l6-3v10l-6-3z"/>',
+    volume: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/>',
+    bluetooth: '<path d="M7 8l10 8-5 4V4l5 4-10 8"/>',
+    battery: '<rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/>',
+    signal: '<path d="M4 18v-3M9 18v-6M14 18V9M19 18V5"/>'
+  };
+
+  function icon(name, cls) {
+    const p = ICONS[name] || ICONS.info;
+    return '<svg class="icon ' + (cls || '') + '" viewBox="0 0 24 24">' + p + '</svg>';
+  }
+
+  const PAGES = [
+    { id: 'splash', label: '启动页', group: '流程' },
+    { id: 'firstrun', label: '首启选择', group: '流程' },
+    { id: 'sessions', label: '对话列表', group: '核心' },
+    { id: 'chat', label: '聊天', group: '核心' },
+    { id: 'panel', label: '右侧面板（信息 / 插件）', group: '核心' },
+    { id: 'hosts', label: '切换主机', group: '核心' },
+    { id: 'models', label: '模型与渠道', group: '核心' },
+    { id: 'agent', label: 'Agent 列表', group: '核心' },
+    { id: 'web', label: '网页版（宿主前端）', group: '核心' },
+    { id: 'features', label: '全部功能', group: '核心' },
+    { id: 'terminal', label: '终端', group: '能力' },
+    { id: 'workspace', label: '工作区', group: '能力' },
+    { id: 'plugins', label: '插件市场', group: '能力' },
+    { id: 'mcp', label: '连接器与 MCP', group: '能力' },
+    { id: 'phonecontrol', label: '手机操控', group: '能力' },
+    { id: 'schedules', label: '自动化任务', group: '能力' },
+    { id: 'bots', label: 'DS Bot', group: '能力' },
+    { id: 'share', label: '分享与回放', group: '能力' },
+    { id: 'hive', label: '蜂巢', group: '社区' },
+    { id: 'tavern', label: '酒馆', group: '社区' },
+    { id: 'pets', label: '宠物与创意工坊', group: '社区' },
+    { id: 'companion', label: '伙伴小屋 / 门廊 / 鲸屿', group: '社区' },
+    { id: 'settings', label: '设置', group: '系统' },
+    { id: 'interface', label: '设置 › 界面', group: '系统' },
+    { id: 'theme', label: '设置 › 主题', group: '系统' },
+    { id: 'engine', label: '设置 › 本机引擎', group: '系统' },
+    { id: 'linuxsandbox', label: 'Linux 沙盒（DSH 可调用）', group: '系统' },
+    { id: 'sandbox', label: '设置 › 沙盒与移植版', group: '系统' },
+    { id: 'remote', label: '设置 › 远程主机', group: '系统' },
+    { id: 'diagnostics', label: '设置 › 诊断', group: '系统' },
+    { id: 'about', label: '设置 › 关于', group: '系统' },
+    { id: 'states', label: '全局状态样例', group: '系统' },
+    { id: 'ds', label: '设计系统', group: '系统' }
+  ];
+
+  const VIEWS = [
+    { id: 'default', label: '默认态' },
+    { id: 'empty', label: '空' },
+    { id: 'loading', label: '加载' },
+    { id: 'error', label: '错误' },
+    { id: 'offline', label: '离线' },
+    { id: 'unconfigured', label: '未配置' },
+    { id: 'permissionDenied', label: '权限拒绝' },
+    { id: 'connecting', label: '连接中' },
+    { id: 'experimental', label: '实验功能' },
+    { id: 'dangerConfirm', label: '危险确认' },
+    { id: 'permissionExplain', label: '权限说明' },
+    { id: 'logPreview', label: '日志预览' }
+  ];
+
+  const ACCENTS = [
+    { id: 'wulan', name: '雾蓝', color: '#4B67B4' },
+    { id: 'daiqing', name: '黛青', color: '#236185' },
+    { id: 'muzi', name: '暮紫', color: '#736291' },
+    { id: 'songshi', name: '松石', color: '#347770' },
+    { id: 'hupo', name: '琥珀', color: '#8E6636' },
+    { id: 'shimo', name: '石墨', color: '#2B2F37' }
+  ];
+
+  const params = new URLSearchParams(location.search);
+  const state = {
+    page: params.get('page') || 'chat',
+    skin: params.get('skin') || 'dshgo',
+    view: params.get('view') || 'default',
+    theme: params.get('theme') || 'light',
+    accent: params.get('accent') || 'wulan',
+    viewport: params.get('viewport') || 'mobile',
+    capture: params.get('capture') === '1',
+    phase: params.get('phase') || 'idle',
+    panelTab: params.get('tab') || 'info',
+    overlay: params.get('overlay') || '',
+    host: params.get('host') || 'local',
+    mode: params.get('mode') || 'native',
+    sandboxEnabled: true,
+    caps: { 'session.read': true, 'session.write': true, 'model.invoke': true, 'tool.invoke': true, 'fs.read': true, 'fs.write': false, 'net.outbound': false, 'share.export': false, 'audit.export': false, 'web.serve': true },
+    overlayStack: [],
+    stack: []
+  };
+
+  function h(tag, attrs) {
+    const a = attrs ? Object.keys(attrs).map(function (k) { return ' ' + k + '="' + attrs[k] + '"'; }).join('') : '';
+    let inner = '';
+    for (let i = 2; i < arguments.length; i++) {
+      const part = arguments[i];
+      if (part === null || part === undefined || part === false) continue;
+      inner += part;
+    }
+    return '<' + tag + a + '>' + inner + '</' + tag + '>';
+  }
+
+  function capsule(text, dotCls) {
+    return h('span', { class: 'status-capsule' }, (dotCls ? h('i', { class: 'dot ' + dotCls }) : '') + text);
+  }
+
+  function row(o) {
+    const cls = 'row' + (o.danger ? ' danger' : '') + (o.disabled ? ' disabled' : '');
+    return h('div', { class: cls, 'data-go': o.go || '' },
+      (o.lead ? h('span', { class: 'lead' }, icon(o.lead)) : '') +
+      h('div', { class: 'txt' }, h('div', { class: 'n' }, o.n) + (o.d ? h('div', { class: 'd' }, o.d) : '')) +
+      (o.val ? h('span', { class: 'val' }, o.val) : '') +
+      (o.right || '') +
+      (o.chev === false ? '' : h('span', { class: 'chev' }, icon('chevR', 's')))
+    );
+  }
+
+  function listCard(rows) {
+    return h('div', { class: 'list-card' }, rows.join(''));
+  }
+
+  function sectionTitle(t) {
+    return h('div', { class: 'section-title' }, t);
+  }
+
+  function banner(kind, text, act) {
+    const ic = kind === 'err' ? 'warn' : kind === 'warn' ? 'warn' : kind === 'off' ? 'wifi' : 'info';
+    return h('div', { class: 'banner ' + kind }, icon(ic, 's') + h('span', null, text) + (act ? h('button', { class: 'act' }, act) : ''));
+  }
+
+  function emptyState(o) {
+    return h('div', { class: 'empty' },
+      h('div', { class: 'ico' }, icon(o.icon || 'chat', 'l')) +
+      h('div', { class: 't' }, o.t) +
+      (o.code ? h('div', { class: 'code-chip' }, o.code) : '') +
+      h('div', { class: 'd' }, o.d) +
+      h('div', { class: 'btn-row', style: 'justify-content:center' }, (o.primary ? h('button', { class: 'btn primary' }, o.primary) : '') + (o.secondary ? h('button', { class: 'btn' }, o.secondary) : ''))
+    );
+  }
+
+  function skeleton(n, hgt) {
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      out += h('div', { class: 'skeleton', style: 'height:' + (hgt || 44) + 'px;margin-bottom:10px' });
+    }
+    return out;
+  }
+
+  function kv(k, v, link) {
+    return h('div', { class: 'kv' }, h('span', { class: 'k' }, k) + h('span', { class: 'v' + (link ? ' link' : '') }, v));
+  }
+
+  function sw(on) {
+    return h('button', { class: 'switch' + (on ? ' on' : '') }, '<i></i>');
+  }
+
+  function seg(items, active) {
+    return h('div', { class: 'seg' }, items.map(function (it) {
+      return h('button', { class: it.id === active ? 'active' : '' }, it.label);
+    }).join(''));
+  }
+
+  function topbar(o) {
+    return h('div', { class: 'topbar' },
+      (o.left || '') +
+      (o.title ? h('div', { class: 'title-capsule' }, h('div', { class: 't' }, o.title) + (o.sub ? h('div', { class: 's' }, (o.dot ? h('i', { class: 'dot ' + o.dot }) : '') + o.sub) : '')) : '') +
+      h('div', { class: 'spacer' }) +
+      (o.right || '')
+    );
+  }
+
+  function dialog(o) {
+    return h('div', { class: 'dialog-mask' },
+      h('div', { class: 'dialog' },
+        h('div', { class: 't' }, o.t) +
+        h('div', { class: 'b' }, o.b) +
+        h('div', { class: 'acts' }, (o.acts || []).map(function (a, i) {
+          return h('button', { class: 'btn block ' + (i === 0 ? (o.danger ? 'danger' : 'primary') : ''), 'data-close': '1' }, a);
+        }).join(''))
+      )
+    );
+  }
+
+  function sheet(o) {
+    return h('div', { class: 'sheet-mask' },
+      h('div', { class: 'sheet' },
+        h('div', { class: 'handle' }) +
+        h('div', { class: 'sheet-head' }, h('div', { class: 't' }, o.t) + (o.close ? h('button', { class: 'icon-btn-plain', 'data-close': '1' }, icon('x', 's')) : '')) +
+        (o.body || '')
+      )
+    );
+  }
+
+  function statusbar(center) {
+    return h('div', { class: 'statusbar' },
+      h('span', null, '20:16') +
+      (center || '') +
+      h('div', { class: 'sb-right' }, icon('signal', 's') + icon('wifi', 's') + icon('battery', 's'))
+    );
+  }
+
+  function statePane(view, ctx) {
+    const c = ctx || {};
+    switch (view) {
+      case 'empty':
+        return emptyState({ icon: c.icon || 'chat', t: c.t || '还没有对话', d: c.d || '点「新对话」开始，或先在设置里连上一台主机。', primary: '新对话', secondary: '连接主机' });
+      case 'loading':
+        return h('div', { class: 'section', style: 'padding-top:16px' }, skeleton(5, c.h || 52));
+      case 'error':
+        return emptyState({ icon: 'warn', t: c.t || '加载失败', code: c.code || 'DSH-E-2001', d: c.d || '主机没有回应。请检查网络后重试，或到诊断页查看错误码。', primary: '重试', secondary: '诊断' });
+      case 'offline':
+        return h('div', null, banner('off', '离线 · 历史可读，发送已暂停', '重连') + emptyState({ icon: 'wifi', t: '当前离线', d: '网络恢复后会自动重连并续上未完成的流。', primary: '重试', secondary: '诊断' }));
+      case 'unconfigured':
+        return emptyState({ icon: 'key', t: c.t || '还没有配置模型渠道', d: c.d || '填一次 API Key 就能共享给兼容的 Agent。', primary: '去配置', secondary: '稍后' });
+      case 'permissionDenied':
+        return emptyState({ icon: 'lock', t: c.t || '没有权限', code: c.code || 'DSH-E-3004', d: c.d || '需要通知权限才能在后台提醒你一轮完成或等你确认。', primary: '去开启', secondary: '受限模式说明' });
+      case 'connecting':
+        return h('div', null, banner('info', '正在连接主机 · 本机', '取消') + h('div', { class: 'section', style: 'padding-top:16px' }, skeleton(4, 52)));
+      case 'experimental':
+        return h('div', { class: 'section', style: 'padding-top:16px' },
+          h('div', { class: 'card', style: 'border:1px dashed var(--status-experimental)' },
+            h('div', { class: 'card-head' }, icon('spark', 's') + '实验功能' + h('span', { class: 'status-capsule exp', style: 'margin-left:auto' }, '实验')),
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '该能力仍在验证，可能在部分设备上不可用或行为不一致。首次启用需确认风险。'),
+            h('div', { class: 'btn-row', style: 'margin-top:12px' }, h('button', { class: 'btn primary' }, '我已了解，启用'), h('button', { class: 'btn' }, '取消'))
+          )
+        );
+      case 'dangerConfirm':
+        return dialog({ t: c.t || '永久删除这个对话？', b: c.b || '将删除主机上的对话记录与随附子代理对话，工作目录与产出文件保留。此操作不可恢复。', danger: true, acts: ['永久删除', '取消'] });
+      case 'permissionExplain':
+        return dialog({ t: c.t || '手机操控需要这些权限', b: c.b || '无障碍服务：读取屏幕内容并模拟点按。开启后 AI 可以在你的手机上执行操作，密码、验证码与付款界面默认交还给你。', acts: ['去开启', '暂不开启'] });
+      case 'logPreview':
+        return dialog({ t: '导出脱敏日志', b: '将导出前 50 行预览。脱敏已开启且不可关闭，密钥与凭据不会出现在导出内容里。', acts: ['导出并分享', '取消'] });
+      default:
+        return '';
+    }
+  }
+
+  function stateOverlay(view, ctx) {
+    if (view === 'dangerConfirm' || view === 'permissionExplain' || view === 'logPreview') {
+      return statePane(view, ctx);
+    }
+    return '';
+  }
+
+  window.PROTO = {
+    T: T, ICONS: ICONS, PAGES: PAGES, VIEWS: VIEWS, ACCENTS: ACCENTS, state: state,
+    icon: icon, h: h, capsule: capsule, row: row, listCard: listCard, sectionTitle: sectionTitle,
+    banner: banner, emptyState: emptyState, skeleton: skeleton, kv: kv, sw: sw, seg: seg,
+    topbar: topbar, dialog: dialog, sheet: sheet, statusbar: statusbar,
+    statePane: statePane, stateOverlay: stateOverlay
+  };
+})();
+
+</script>
+  <script>
+(function () {
+  const P = window.PROTO;
+  const h = P.h, icon = P.icon, row = P.row, listCard = P.listCard, capsule = P.capsule;
+  const pages = (P.pages = P.pages || {});
+
+  const SESSIONS = [
+    { g: '今天', items: [
+      { t: '10 月花销表', active: true, badge: '' },
+      { t: '周末去杭州的两天行程', badge: '' },
+      { t: '帮我比两个房贷方案', badge: '运行中', dot: '' },
+      { t: '把会议录音整理成纪要', badge: '待确认', dot: 'warn' }
+    ] },
+    { g: '昨天', items: [
+      { t: '修复登录按钮重复提交', badge: '' },
+      { t: '给周报加一页图表', badge: '未读', dot: 'info' }
+    ] },
+    { g: '本周', items: [
+      { t: '整理这周的读书笔记', badge: '' },
+      { t: '把 README 翻译成英文', badge: '' }
+    ] },
+    { g: '更早', items: [
+      { t: '重构设置页的状态机', badge: '' },
+      { t: '排查构建机产物哈希不一致', badge: '' }
+    ] }
+  ];
+
+  function sessionGroups(compact) {
+    return SESSIONS.map(function (g) {
+      return P.sectionTitle(g.g) + g.items.map(function (it) {
+        const cls = 'session-item' + (it.active ? ' active' : '') + (it.badge ? ' session-two' : '');
+        return h('div', { class: cls, 'data-go': 'chat' },
+          h('div', { class: 't' }, it.t) +
+          (it.badge ? h('div', { class: 'sub' }, (it.dot ? h('i', { class: 'dot ' + it.dot, style: 'margin-right:5px' }) : '') + it.badge) : '')
+        );
+      }).join('');
+    }).join('');
+  }
+
+  function sidebarHead() {
+    return h('div', { class: 'sidebar-head' },
+      h('button', { class: 'circle-btn', 'data-back': '1', title: '返回' }, icon('arrowL', 's')) +
+      h('div', { class: 'brand' }, h('span', { class: 'mark' }, icon('wave', 's')) + 'DSH') +
+      h('div', { class: 'spacer' }) +
+      h('button', { class: 'circle-btn', 'data-go': 'web', title: '切换模式' }, icon('chevUD', 's')) +
+      h('button', { class: 'btn-new', 'data-go': 'chat' }, icon('edit', 's') + '新对话')
+    );
+  }
+
+  function sidebarBody() {
+    return h('div', { class: 'search-box' }, icon('search', 's') + '搜索对话') +
+      h('div', { class: 'chips' },
+        h('span', { class: 'chip active' }, '全部') +
+        h('span', { class: 'chip' }, '运行中') +
+        h('span', { class: 'chip' }, '待确认') +
+        h('span', { class: 'chip' }, '未读') +
+        h('span', { class: 'chip' }, '已完成')
+      ) +
+      h('div', { class: 'scroll' }, sessionGroups(true));
+  }
+
+  function sidebarFoot() {
+    return h('div', { class: 'sidebar-foot' },
+      h('div', { class: 'host-switch', 'data-go': 'hosts' },
+        h('div', { class: 'ico' }, icon('phone', 's')) +
+        h('div', null, h('div', { class: 'n' }, '本机') + h('div', { class: 's' }, h('i', { class: 'dot' }) + '运行中'))
+      ) +
+      h('button', { class: 'icon-btn-plain', 'data-go': 'features', title: '全部功能' }, icon('globe')) +
+      h('button', { class: 'icon-btn-plain', 'data-go': 'settings', title: '设置' }, icon('settings'))
+    );
+  }
+
+  P.sidebar = function () {
+    return h('aside', { class: 'sidebar' }, sidebarHead() + sidebarBody() + sidebarFoot());
+  };
+
+  pages.sessions = function (s) {
+    if (s.view !== 'default') {
+      return h('div', { class: 'pane' },
+        P.topbar({ left: h('button', { class: 'circle-btn' }, icon('menu', 's')), title: '对话列表', sub: '本机', dot: '' }),
+        h('div', { class: 'scroll' }, P.statePane(s.view, { icon: 'chat', t: '还没有对话', d: '对话属于当前主机。点「新对话」开始，或先连上一台主机。' }))
+      );
+    }
+    return h('div', { class: 'pane' },
+      sidebarHead(),
+      h('div', { class: 'search-box' }, icon('search', 's') + '搜索对话') +
+      h('div', { class: 'chips' },
+        h('span', { class: 'chip active' }, '全部') +
+        h('span', { class: 'chip' }, '运行中') +
+        h('span', { class: 'chip' }, '待确认') +
+        h('span', { class: 'chip' }, '未读') +
+        h('span', { class: 'chip' }, '已完成')
+      ) +
+      h('div', { class: 'scroll' },
+        h('div', { style: 'padding:6px 16px 0;font-size:12px;color:var(--on-surface-muted)' }, '来过 42 天'),
+        sessionGroups(false)
+      ) +
+      sidebarFoot()
+    );
+  };
+
+  function procRow(tag, text, state) {
+    return h('div', { class: 'proc-row' + (state === 'running' ? ' running' : '') },
+      icon(state === 'running' ? 'refresh' : 'check', 's') +
+      (tag ? h('span', { class: 'step-tag' }, tag) : '') +
+      h('span', null, text) +
+      h('span', { class: 'chev' }, icon('chevD', 's'))
+    );
+  }
+
+  function fileRow(iconName, name, desc, right) {
+    return h('div', { class: 'file-row' },
+      h('div', { class: 'file-tile' }, icon(iconName)) +
+      h('div', { class: 'file-meta' }, h('div', { class: 'n' }, name) + h('div', { class: 'd' }, desc)) +
+      (right || h('button', { class: 'icon-btn-plain' }, icon('moreH', 's')))
+    );
+  }
+
+  function petSlot() {
+    return h('div', { style: 'align-self:flex-end;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--on-surface-muted)' },
+      h('span', { style: 'width:34px;height:26px;border-radius:12px 12px 8px 8px;background:var(--accent-soft);border:1px solid var(--outline-variant);display:inline-flex;align-items:center;justify-content:center;color:var(--primary)' }, icon('spark', 's')),
+      '自有桌宠占位'
+    );
+  }
+
+  function inputDock(phase) {
+    const generating = phase === 'generating' || phase === 'queue' || phase === 'timeline';
+    let extra = '';
+    if (phase === 'timeline') {
+      extra = h('div', { class: 'timeline-bar' }, icon('target', 's') + h('span', null, '生成报告') + h('div', { class: 'bar' }, '<i style="width:50%"></i>') + h('span', { style: 'font-family:var(--font-mono)' }, '2/4'));
+    }
+    if (phase === 'generating' || phase === 'queue') {
+      extra = h('div', { class: 'running-bar' }, icon('terminal', 's') + h('span', null, '运行') + h('span', { class: 'mono' }, 'python3 make_chart.py') + h('span', { class: 't' }, '0:20'));
+    }
+    if (phase === 'queue') {
+      extra += h('div', { class: 'queue-bar' },
+        icon('clock', 's') + h('span', { class: 'label' }, '排队中 · 本轮结束后发送') +
+        h('span', { class: 'acts' }, h('button', null, '立即发送'), h('button', null, '改为插话'), h('button', null, '撤回'))
+      ) + h('div', { class: 'bubble-queued' }, '顺便把交通那一栏拆成地铁和打车。');
+    }
+    return h('div', { class: 'input-dock' },
+      extra +
+      petSlot() +
+      h('div', { class: 'input-pill' },
+        h('button', { class: 'plus' }, icon('plus')) +
+        h('div', { class: 'ph' }, generating ? '生成中 · 可直接插话' : '给 DSH 发消息…') +
+        h('button', { class: 'mic' }, icon('mic')) +
+        h('button', { class: 'send' + (generating ? ' stop' : '') }, icon(generating ? 'stop' : 'send', 's'))
+      )
+    );
+  }
+
+  function chatMessages(s) {
+    const phase = s.phase;
+    let out = '';
+    out += h('div', { class: 'bubble-user' }, '把这个月的花销做成表和图，按类别汇总。');
+    out += h('div', { class: 'summary-row' }, icon('check', 's') + h('span', null, '已完成 · 3 次工具调用 · 1 条消息') + h('span', { class: 'chev' }, icon('chevD', 's')));
+    out += h('div', { class: 'reply' },
+      '<p>做好了。10 月一共花了 <b>¥6,842</b>：</p>' +
+      '<ul><li>房租 ¥3,200，占 46.8%</li><li>餐饮 ¥1,486，比 9 月多 12%</li><li>交通 ¥612，以通勤为主</li></ul>' +
+      '<p>表格和每日趋势图都在下面，点开就能看。</p>'
+    );
+    out += h('div', { class: 'action-row' },
+      icon('copy', 's') + icon('moreH', 's') +
+      h('span', { class: 'metric' }, '23 秒 · 4 步 · 3.4 万 tokens' + icon('chevR', 's'))
+    );
+    out += h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, icon('layers', 's') + '交付了 2 个文件'),
+      fileRow('grid', '10月花销表.xlsx', '按类别汇总 · 3 个工作表'),
+      fileRow('image', '10月花销趋势.png', '每日累计花销')
+    );
+    out += h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, icon('code', 's') + '改动了 2 个文件' +
+        h('span', { class: 'metric' }, h('span', { class: 'diff-add' }, '+17') + ' ' + h('span', { class: 'diff-del' }, '-3'))),
+      fileRow('file', 'login_controller.dart', 'app/lib/auth', h('span', { class: 'diff-add' }, '+7') + h('span', { class: 'diff-del', style: 'margin-left:6px' }, '-3')),
+      fileRow('file', 'login_controller_test.dart', 'app/test/auth', h('span', { class: 'diff-add' }, '+10')),
+      h('div', { class: 'link-row' }, '查看改动' + icon('chevR', 's'))
+    );
+
+    if (phase === 'generating' || phase === 'queue') {
+      out += h('div', { class: 'bubble-user' }, '再按类别做一张占比图。');
+      out += procRow('思考', '账单是 CSV，先读它。', 'running');
+      out += procRow('读取', '账单-10月.csv', 'running');
+      out += procRow('运行', 'python3 make_chart.py', 'running');
+    }
+    if (phase === 'approval') {
+      out += h('div', { class: 'card approval-card' },
+        h('div', { class: 'card-head' }, icon('shield', 's') + '需要你确认' + h('span', { class: 'status-capsule', style: 'margin-left:auto' }, '等待中')),
+        h('div', { style: 'font-size:13px;color:var(--on-surface-variant)' }, 'DSH 想在 Linux 沙盒的工作目录执行这条命令：'),
+        h('div', { class: 'cmd' }, 'python3 tooling/release_assets.py --verify dist/v2.1.0'),
+        h('div', { style: 'font-size:12px;color:var(--on-surface-variant);margin-bottom:10px' }, '执行位置：/root/workspace · 原因：核对发布页下载入口与构建产物哈希。'),
+        h('div', { class: 'btn-row' },
+          h('button', { class: 'btn primary' }, '允许本次'),
+          h('button', { class: 'btn' }, '拒绝'),
+          h('button', { class: 'btn ghost' }, '本对话都允许'))
+      );
+    }
+    if (phase === 'question') {
+      out += h('div', { class: 'card' },
+        h('div', { class: 'card-head' }, icon('comment', 's') + 'DSH 有个问题' + h('span', { class: 'status-capsule', style: 'margin-left:auto' }, '限时 2:00')),
+        h('div', { style: 'font-size:14px;margin-bottom:10px' }, '趋势图按自然周还是按工作日汇总？'),
+        h('div', { class: 'btn-row', style: 'flex-direction:column;align-items:stretch' },
+          h('button', { class: 'btn' }, '按自然周'),
+          h('button', { class: 'btn' }, '按工作日'),
+          h('button', { class: 'btn ghost' }, '其他回答')),
+        h('div', { style: 'font-size:12px;color:var(--on-surface-muted);margin-top:8px' }, '倒计时归零不会自动提交，是否还能作答由主机决定。')
+      );
+    }
+    if (phase === 'timeline') {
+      out += h('div', { class: 'card' },
+        h('div', { class: 'card-head' }, icon('target', 's') + '任务树' + h('span', { class: 'metric' }, '2/4')),
+        P.kv('读取账单', '已完成'),
+        P.kv('按类别汇总', '已完成'),
+        P.kv('生成趋势图', '进行中'),
+        P.kv('输出结论', '待开始'),
+        h('div', { class: 'btn-row', style: 'margin-top:10px' },
+          h('button', { class: 'btn' }, '暂停'), h('button', { class: 'btn' }, '留言'), h('button', { class: 'btn ghost' }, '报告'))
+      );
+    }
+    return out;
+  }
+
+  pages.chat = function (s) {
+    const phase = s.phase;
+    let banners = '';
+    if (s.view === 'error') banners = P.banner('err', '这一轮失败了 · DSH-E-2011', '重试');
+    if (s.view === 'offline') banners = P.banner('off', '离线 · 历史可读，发送已暂停', '重连');
+    if (s.view === 'connecting') banners = P.banner('info', '正在连接本机引擎…', '取消');
+    if (s.view === 'experimental') banners = P.banner('info', '实验：HTML 小应用内联渲染', '关闭');
+
+    function chatBody() {
+      if (s.view === 'default') return h('div', { class: 'msg-list' }, chatMessages(s));
+      if (s.view === 'empty') {
+        return P.emptyState({ icon: 'chat', t: '开始一段新对话', d: '可以发图片、文件，或长按麦克风说话。', primary: '试试「把本月花销做成表」' });
+      }
+      if (s.view === 'loading') {
+        return h('div', { class: 'msg-list' }, P.skeleton(3, 40) + P.skeleton(2, 64));
+      }
+      if (s.view === 'unconfigured') {
+        return P.emptyState({ icon: 'key', t: '还没有配置模型渠道', d: '填一次 API Key 就能共享给兼容的 Agent。', primary: '去配置', secondary: '稍后' });
+      }
+      if (s.view === 'permissionDenied') {
+        return P.emptyState({ icon: 'lock', t: '通知权限被拒绝', code: 'DSH-E-3004', d: '后台运行时无法提醒你一轮完成或等你确认。', primary: '去开启', secondary: '受限模式说明' });
+      }
+      return h('div', { class: 'msg-list' }, chatMessages(s));
+    }
+    const body = chatBody();
+
+    const overlay = P.stateOverlay(s.view, {
+      t: '删除这条回复？', b: '删除后本轮回复与工具记录会从对话中移除，主机记录保留。此操作不可恢复。'
+    });
+
+    return h('div', { class: 'pane' },
+      P.topbar({
+        left: h('button', { class: 'circle-btn', 'data-go': 'sessions' }, icon('menu', 's')),
+        title: '10 月花销表',
+        sub: phase === 'generating' || phase === 'queue' || phase === 'timeline' ? '生成中' : '本机',
+        dot: phase === 'generating' || phase === 'queue' || phase === 'timeline' ? 'info' : '',
+        right: h('button', { class: 'model-capsule', 'data-go': 'models' }, icon('spark', 's') + 'V4 Pro · 高' + icon('chevD', 's')) +
+          h('button', { class: 'circle-btn', 'data-go': 'chat' }, icon('edit', 's'))
+      }) +
+      banners +
+      h('div', { class: 'scroll' }, body) +
+      (s.view === 'offline' ? '' : inputDock(phase)) +
+      overlay
+    );
+  };
+
+  pages.panel = function (s) {
+    const tab = s.panelTab;
+    const info = h('div', { class: 'scroll' },
+      h('div', { class: 'section' },
+        h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('info', 's') + '基本信息'),
+          P.kv('标题', '10 月花销表', true),
+          P.kv('用时', '23 秒', true),
+          P.kv('步骤', '4', true),
+          P.kv('改动文件', '2', true),
+          P.kv('出字速度', '74 tokens/秒', true),
+          P.kv('上下文占用', '53K / 128K', true),
+          P.kv('已用 tokens', '3.4 万', true)
+        )
+      ),
+      P.sectionTitle('快捷切换'),
+      h('div', { class: 'section' }, h('div', { class: 'card' },
+        P.kv('工作区', '~/work/dsh'),
+        P.kv('执行在', '本机'),
+        P.kv('模型', 'V4 Pro', true),
+        P.kv('思考深度', '高', true),
+        P.kv('权限', '工作区内修改', true),
+        P.kv('计划模式', '关', true),
+        P.kv('Agent 预设', '标准模式', true),
+        P.kv('主机', '本机'),
+        P.kv('DSH 版本', '0.1.0-port')
+      )),
+      P.sectionTitle('PR'),
+      h('div', { class: 'section' }, h('div', { class: 'card' },
+        h('div', { class: 'kv' }, h('span', { class: 'k' }, '#123') + h('span', { class: 'v' }, h('i', { class: 'dot warn', style: 'margin-right:5px' }) + 'CI 4/5 · 待审'))
+      )),
+      P.sectionTitle('状态卡片'),
+      h('div', { class: 'section' }, h('div', { class: 'card' },
+        h('div', { class: 'card-head' }, icon('target', 's') + '进度' + h('span', { class: 'metric' }, '2/4')),
+        h('div', { style: 'font-size:13px;color:var(--on-surface-variant)' }, '目标：把 10 月花销做成表和图。待办：生成趋势图、输出结论。')
+      )),
+      h('div', { class: 'section', style: 'margin-top:10px' }, h('div', { class: 'card' },
+        h('div', { class: 'card-head' }, icon('terminal', 's') + '后台任务' + h('span', { class: 'metric' }, '1 运行中')),
+        h('div', { style: 'font-size:13px' }, 'python3 make_chart.py · 0:20')
+      )),
+      h('div', { class: 'section', style: 'margin-top:10px;padding-bottom:16px' }, h('div', { class: 'card' },
+        h('div', { class: 'card-head' }, icon('users', 's') + '子代理' + h('span', { class: 'metric' }, '1')),
+        h('div', { style: 'font-size:13px' }, '图表生成 · 一次性')
+      ))
+    );
+
+    const plugins = h('div', { class: 'scroll' },
+      h('div', { class: 'section', style: 'padding-top:12px' },
+        h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('plugin', 's') + '图表面板' + capsule('已启用', '')),
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '由 dsh-chart 插件提供。面板内容随对话更新，多个插件时在顶部切换。')
+        ),
+        h('div', { class: 'card', style: 'margin-top:10px' },
+          h('div', { class: 'card-head' }, icon('plugin', 's') + '表格面板' + capsule('已启用', '')),
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '按类别汇总 · 3 个工作表。')
+        )
+      ),
+      P.sectionTitle('快捷入口'),
+      h('div', { class: 'section', style: 'padding-bottom:16px' }, h('div', { class: 'list-card' },
+        row({ lead: 'plugin', n: '插件', val: '2' }),
+        row({ lead: 'cpu', n: '本机引擎', val: '运行中' }),
+        row({ lead: 'settings', n: '设置' })
+      ))
+    );
+
+    return h('div', { class: 'pane' },
+      h('div', { class: 'panel-tabs' },
+        h('button', { class: 'circle-btn', 'data-back': '1', title: '返回', style: 'margin-right:4px' }, icon('arrowL', 's')),
+        h('button', { class: 'tab' + (tab === 'info' ? ' active' : ''), 'data-tab': 'info' }, '信息'),
+        h('button', { class: 'tab' + (tab === 'plugins' ? ' active' : ''), 'data-tab': 'plugins' }, '插件'),
+        h('div', { class: 'spacer' }),
+        h('button', { class: 'icon-btn-plain', 'data-go': 'terminal' }, icon('terminal')),
+        h('button', { class: 'icon-btn-plain', 'data-go': 'chat' }, icon('expand'))
+      ),
+      tab === 'info' ? info : plugins
+    );
+  };
+
+  pages.hosts = function () {
+    const body = h('div', null,
+      row({ lead: 'phone', n: '本机', d: '这台手机上的 DSH · 沙盒内移植版', val: '运行中', right: h('i', { class: 'dot', style: 'margin-right:6px' }) }),
+      row({ lead: 'laptop', n: '电脑', d: 'SSH · me@192.168.1.20', val: '已连接', right: h('i', { class: 'dot', style: 'margin-right:6px' }) }),
+      row({ lead: 'server', n: '工作室 Mac', d: '远程 · macOS', val: '在线', right: h('i', { class: 'dot', style: 'margin-right:6px' }) }),
+      row({ lead: 'plus', n: '管理远程主机', go: 'remote' })
+    );
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: '切换主机', sub: '对话属于当前主机', dot: '' }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'list-card' }, body)),
+        h('div', { class: 'section', style: 'padding-top:12px' },
+          h('div', { class: 'card' },
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '换了主机，列表里就是那台主机的对话。远程主机不需要预装 DSH，走 SSH 也能连。')
+          )
+        )
+      )
+    );
+  };
+
+  pages.models = function () {
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: '模型与渠道', sub: '填一次 Key，兼容的 Agent 共用', dot: '' }),
+      h('div', { class: 'scroll' },
+        P.sectionTitle('当前对话'),
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'spark', n: 'V4 Pro', d: 'DeepSeek · 支持思考深度', val: '使用中', right: h('i', { class: 'dot', style: 'margin-right:6px' }) }),
+          row({ lead: 'spark', n: 'V4 Flash', d: 'DeepSeek · 更快', val: '' }),
+          row({ lead: 'spark', n: 'Claude Sonnet', d: 'Anthropic 渠道', val: '' })
+        )),
+        P.sectionTitle('思考深度'),
+        h('div', { class: 'section' }, P.seg([{ id: 'low', label: '低' }, { id: 'mid', label: '中' }, { id: 'high', label: '高' }], 'high')),
+        P.sectionTitle('模型渠道'),
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'key', n: 'DeepSeek', d: '已验证 · 余额 ¥42.10', val: '默认' }),
+          row({ lead: 'key', n: 'OpenAI', d: '未验证', val: '' }),
+          row({ lead: 'key', n: 'OpenRouter', d: '未验证', val: '' }),
+          row({ lead: 'plus', n: '添加渠道', d: 'OpenAI 兼容或自定义地址' })
+        )),
+        h('div', { class: 'section', style: 'padding:12px 16px 20px' },
+          h('div', { class: 'card' },
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, 'API Key 只以 Keystore 密文保存，配置里只存别名。删除 Key 后，引用它的对话会变为不可发送。')
+          )
+        )
+      )
+    );
+  };
+
+  pages.agent = function () {
+    const agents = [
+      { n: 'DSH', d: '本项目内置 · 沙盒内移植版', val: '用它聊天', dot: '' },
+      { n: 'Claude Code', d: '2.3.46 · API Key · DeepSeek', val: '可用' },
+      { n: 'Codex', d: '0.9 · API Key · OpenAI', val: '可用' },
+      { n: 'Antigravity', d: 'ACP · 需配对主机', val: '未连接', dot: 'idle' },
+      { n: 'Gemini CLI', d: 'ACP · 需配对主机', val: '未连接', dot: 'idle' },
+      { n: 'OpenCode', d: 'ACP · 需配对主机', val: '未连接', dot: 'idle' },
+      { n: 'Pi', d: 'ACP · 需配对主机', val: '未连接', dot: 'idle' },
+      { n: 'Qwen Code', d: 'ACP · 需配对主机', val: '未连接', dot: 'idle' }
+    ];
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-go': 'chat' }, icon('arrowL', 's')) }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'page-head' }, h('div', null, h('div', { class: 'page-title' }, 'Agent') + h('div', { class: 'page-sub' }, '本机 · 8 个可用'))),
+        h('div', { class: 'section', style: 'padding-top:12px' },
+          h('div', { class: 'card', 'data-go': 'hive' },
+            h('div', { class: 'card-head' }, icon('users', 's') + '蜂巢' + h('span', { class: 'metric' }, '5 台设备')),
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant)' }, '把手机、电脑和服务器上的 Agent 放到同一张图里协作。')
+          ),
+          h('div', { class: 'card', style: 'margin-top:10px', 'data-go': 'models' },
+            h('div', { class: 'card-head' }, icon('key', 's') + '模型渠道'),
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant)' }, 'DeepSeek、OpenAI、OpenRouter')
+          )
+        ),
+        P.sectionTitle('Agent'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          agents.map(function (a) {
+            return row({ lead: 'bot', n: a.n, d: a.d, val: a.val, right: a.dot === undefined ? '' : h('i', { class: 'dot ' + a.dot, style: 'margin-right:6px' }) });
+          }).join('') +
+          row({ lead: 'plus', n: '自定义 ACP Agent', d: '填地址与凭据' })
+        ))
+      )
+    );
+  };
+
+  pages.web = function (s) {
+    const menu = s.overlay === 'appmenu'
+      ? P.sheet({ t: 'DSH 菜单', close: true, body: h('div', { class: 'list-card' },
+        row({ lead: 'phone', n: '切回原生界面', d: '回到当前对话', go: 'chat' }),
+        row({ lead: 'settings', n: 'App 设置', go: 'settings' }),
+        row({ lead: 'server', n: '切换主机', d: '本机', go: 'hosts' })
+      ) })
+      : '';
+    return h('div', { class: 'pane' },
+      h('div', { class: 'webview-bar' },
+        icon('lock', 's') +
+        h('div', { class: 'url' }, 'http://127.0.0.1:8787/chat/10-月花销表'),
+        h('button', { class: 'icon-btn-plain' }, icon('refresh', 's'))
+      ),
+      h('div', { class: 'web-page' },
+        h('div', { class: 'web-topbar' },
+          h('button', { class: 'circle-btn', 'data-back': '1', title: '返回' }, icon('arrowL', 's')),
+          h('button', { class: 'circle-btn', 'data-overlay': 'appmenu' }, icon('menu', 's')),
+          h('div', { class: 't' }, '10 月花销表'),
+          h('button', { class: 'icon-btn-plain' }, icon('moreH', 's')),
+          h('button', { class: 'icon-btn-plain' }, icon('split', 's'))
+        ),
+        h('div', { class: 'web-tabs' }, h('span', { class: 'active' }, '对话'), h('span', null, '轨迹')),
+        h('div', { class: 'web-body' },
+          h('div', { class: 'web-bubble' }, '把这个月的花销做成表和图，按类别汇总。'),
+          h('div', { class: 'web-meta' }, '16:40' + icon('copy', 's')),
+          h('div', { class: 'web-fold' }, '已完成，用时 13 秒' + icon('chevU', 's')),
+          h('div', { style: 'font-size:13px;color:#6b7280' }, '完成分析'),
+          h('div', null, '先读一下账单，再按类别汇总、画图。'),
+          h('div', { style: 'font-size:13px;color:#6b7280' }, '执行了命令并已读取文件'),
+          h('div', null, '10 月一共花了 ¥6,842：房租 ¥3,200 占 46.8%，餐饮 ¥1,486 比 9 月多 12%，交通 ¥612 以通勤为主。'),
+          h('div', null, '表格和每日趋势图都在 ' + h('span', { style: 'font-family:var(--font-mono);background:#f2f5fc;border-radius:6px;padding:1px 6px' }, 'out/') + ' 里，点开就能看。'),
+          h('div', { style: 'display:flex;gap:14px;color:#8a909c;font-size:12px;align-items:center' },
+            icon('thumbUp', 's') + icon('thumbDown', 's') + icon('comment', 's') + icon('share', 's') + icon('db', 's') + '16:40')
+        ),
+        h('div', { class: 'web-dock' },
+          h('div', { class: 'web-input' }, '发消息或创建任务，/ 调用指令，@ 文件或对话'),
+          h('div', { class: 'web-tools' },
+            icon('at', 's') + icon('chevD', 's') +
+            h('div', { class: 'spacer' }),
+            h('span', null, 'DeepSeek-V4-P… H…'),
+            icon('chevD', 's'),
+            h('button', { class: 'web-send' }, icon('send', 's'))
+          ),
+          h('div', { class: 'web-status' },
+            h('span', null, '1 轮 4 步 · 74 t/s'),
+            icon('db', 's') + h('span', null, '53K tok · 缓存命中 62%'),
+            h('div', { class: 'spacer', style: 'flex:1' }),
+            h('span', null, '1%')
+          )
+        )
+      ),
+      menu
+    );
+  };
+
+  pages.features = function () {
+    const tiles = [
+      { i: 'chat', n: '对话', d: '当前对话' },
+      { i: 'history', n: '轨迹', d: '按轮查看' },
+      { i: 'terminal', n: '终端', d: '对话的终端' },
+      { i: 'folder', n: '工作区', d: '文件与预览' },
+      { i: 'spark', n: '技能', d: 'SKILL.md' },
+      { i: 'plugin', n: '插件', d: '已装 2 个' },
+      { i: 'link', n: '连接器与 MCP', d: '5 个连接器' },
+      { i: 'calendar', n: '自动化任务', d: '定时与周期' },
+      { i: 'share', n: '分享', d: '链接 / 图片 / 文件' },
+      { i: 'globe', n: '网页版', d: '宿主前端' },
+      { i: 'bot', n: 'DS Bot', d: '引用片段' },
+      { i: 'target', n: '诊断', d: '环境与日志' }
+    ];
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: '全部功能', sub: '网页版功能总目录', dot: '' }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'search-box', style: 'margin:0 0 12px' }, icon('search', 's') + '搜索功能')),
+        h('div', { class: 'section', style: 'padding-bottom:20px' },
+          h('div', { class: 'grid3' }, tiles.map(function (t) {
+            return h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon(t.i, 's')) + h('span', null, t.n) + h('span', { class: 'd' }, t.d));
+          }).join(''))
+        )
+      )
+    );
+  };
+
+  pages.splash = function (s) {
+    const stepText = s.view === 'error' ? '启动失败' : (s.view === 'connecting' ? '正在连接本机引擎…' : '正在检查配置…');
+    return h('div', { class: 'pane', style: 'align-items:center;justify-content:center;gap:14px' },
+      h('div', { style: 'width:88px;height:88px;border-radius:28px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center' }, icon('wave', 'l')),
+      h('div', { style: 'font-size:22px;font-weight:600' }, 'DSH'),
+      h('div', { style: 'font-size:12px;color:var(--on-surface-variant)' }, 'v0.1.1-ui-beta'),
+      h('div', { style: 'display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--on-surface-variant)' },
+        h('div', { class: 'skeleton', style: 'width:20px;height:20px;border-radius:50%' }),
+        stepText
+      ),
+      s.view === 'error' ? h('div', { class: 'code-chip', style: 'font-family:var(--font-mono);font-size:12px' }, 'DSH-E-1002') : '',
+      h('div', { style: 'position:absolute;bottom:26px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px' },
+        capsule('本机 · 沙盒内移植版', ''),
+        h('button', { class: 'btn primary', 'data-go': 'chat', style: 'min-width:160px' }, '进入'),
+        h('button', { class: 'btn ghost', 'data-go': 'diagnostics' }, '查看启动时间线')
+      )
+    );
+  };
+
+  pages.firstrun = function () {
+    return h('div', { class: 'pane' },
+      h('div', { class: 'scroll' },
+        h('div', { class: 'page-head', style: 'padding-top:18px;justify-content:space-between' },
+          h('div', null, h('div', { class: 'page-title' }, '选择运行方式') + h('div', { class: 'page-sub' }, '之后随时可以在设置里切换')),
+          h('button', { class: 'btn ghost', 'data-go': 'chat' }, '跳过')),
+        h('div', { class: 'section', style: 'padding-top:14px' }, h('div', { class: 'list-card' },
+          row({ lead: 'phone', n: '这台手机', d: '在应用内沙盒里运行 DSH Linux 版 Android 移植版', go: 'chat' }),
+          row({ lead: 'laptop', n: '远程主机', d: '通过 SSH 或 DSH Remote 使用电脑、服务器上的 DSH', go: 'remote' }),
+          row({ lead: 'book', n: '只开酒馆', d: '跳过运行环境，只用角色扮演对话', go: 'tavern' })
+        )),
+        P.sectionTitle('要精简一点吗？'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6;margin-bottom:10px' }, '关掉的模块会从侧栏、模式与设置里收起，数据都留着，随时可以再打开。'),
+          P.seg([{ id: 'full', label: '完整' }, { id: 'slim', label: '精简模式' }], 'full')
+        )),
+        h('div', { class: 'section', style: 'padding:14px 16px 24px' }, h('div', { class: 'list-card' },
+          row({ lead: 'heart', n: '伙伴小屋', right: P.sw(true) }),
+          row({ lead: 'book', n: '酒馆', right: P.sw(true) }),
+          row({ lead: 'spark', n: '桌宠', right: P.sw(true) }),
+          row({ lead: 'globe', n: '鲸屿卡片', right: P.sw(true) }),
+          row({ lead: 'users', n: '社区', right: P.sw(true) })
+        ))
+      )
+    );
+  };
+})();
+
+</script>
+  <script>
+(function () {
+  const P = window.PROTO;
+  const h = P.h, icon = P.icon, row = P.row, listCard = P.listCard, capsule = P.capsule;
+  const pages = (P.pages = P.pages || {});
+
+  function pageHead(back, title, sub) {
+    return P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: title, sub: sub || '', dot: '' });
+  }
+
+  pages.terminal = function (s) {
+    const body = h('div', { class: 'terminal' },
+      h('div', { class: 'm' }, '# 对话的终端 · 命令在当前工作区执行'),
+      h('div', null, h('span', { class: 'p' }, 'dsh@phone') + ':~/work/dsh$ python3 make_chart.py'),
+      h('div', null, '读取 账单-10月.csv … 31 行'),
+      h('div', null, '按类别汇总 … 4 类'),
+      h('div', null, '写出 out/10月花销趋势.png'),
+      h('div', { class: 'm' }, '完成 · 用时 1.8s'),
+      h('div', null, h('span', { class: 'p' }, 'dsh@phone') + ':~/work/dsh$ ')
+    );
+    return h('div', { class: 'pane' },
+      pageHead('chat', '终端', '本机 · ~/work/dsh'),
+      h('div', { class: 'chips', style: 'padding-top:4px' },
+        h('span', { class: 'chip active' }, '终端 1'),
+        h('span', { class: 'chip' }, '终端 2'),
+        h('span', { class: 'chip' }, '+')
+      ),
+      h('div', { class: 'scroll' }, h('div', { class: 'section', style: 'padding-top:8px' }, body)),
+      h('div', { class: 'input-dock' },
+        h('div', { class: 'chips', style: 'padding:0' },
+          h('span', { class: 'chip' }, 'Esc'), h('span', { class: 'chip' }, 'Tab'), h('span', { class: 'chip' }, 'Ctrl'), h('span', { class: 'chip' }, '↑'), h('span', { class: 'chip' }, '↓'), h('span', { class: 'chip' }, '中断')
+        ),
+        h('div', { class: 'input-pill' },
+          h('div', { class: 'ph typing' }, 'python3 '),
+          h('button', { class: 'send' }, icon('send', 's'))
+        )
+      )
+    );
+  };
+
+  pages.workspace = function () {
+    return h('div', { class: 'pane' },
+      pageHead('chat', '工作区', '~/work/dsh · 12 项'),
+      h('div', { class: 'section', style: 'padding-top:10px' },
+        h('div', { class: 'search-box', style: 'margin:0 0 10px' }, icon('search', 's') + '搜索文件名'),
+        h('div', { class: 'chips', style: 'padding:0 0 10px' },
+          h('span', { class: 'chip active' }, '名称'), h('span', { class: 'chip' }, '最近修改'), h('span', { class: 'chip' }, '大小')
+        )
+      ),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'folderOpen', n: 'out', d: '2 个文件 · 刚刚', val: '' }),
+          row({ lead: 'folderOpen', n: 'app', d: '18 个文件 · 昨天', val: '' }),
+          row({ lead: 'file', n: '账单-10月.csv', d: '31 行 · 12 KB', val: '' }),
+          row({ lead: 'file', n: 'README.md', d: '2.1 KB', val: '' }),
+          row({ lead: 'file', n: '10月花销表.xlsx', d: '3 个工作表 · 48 KB', val: '' })
+        )),
+        P.sectionTitle('最近查看'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          row({ lead: 'file', n: '账单-10月.csv', d: '本对话 · 5 分钟前' }),
+          row({ lead: 'image', n: '10月花销趋势.png', d: '本对话 · 2 分钟前' })
+        ))
+      )
+    );
+  };
+
+  pages.plugins = function (s) {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '插件', '装在当前使用的主机上'),
+      h('div', { class: 'section', style: 'padding-top:10px' },
+        h('div', { class: 'search-box', style: 'margin:0 0 10px' }, icon('search', 's') + '搜索插件'),
+        h('div', { class: 'chips', style: 'padding:0' },
+          h('span', { class: 'chip active' }, '全部'), h('span', { class: 'chip' }, '已安装'), h('span', { class: 'chip' }, '可更新'), h('span', { class: 'chip' }, '实验')
+        )
+      ),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'list-card' },
+          row({ lead: 'plugin', n: 'dsh-chart', d: '图表与表格卡片 · v1.4.0 · 权限 2 项', val: '已启用' }),
+          row({ lead: 'plugin', n: 'dsh-table', d: '表格渲染 · v1.1.2 · 权限 1 项', val: '已启用' }),
+          row({ lead: 'plugin', n: 'dsh-voice', d: '语音输入与朗读 · v0.9.0', val: '可更新' }),
+          row({ lead: 'plugin', n: 'dsh-canvas', d: 'HTML 小应用 · 实验', val: '未安装', right: h('span', { class: 'status-capsule exp', style: 'margin-right:6px' }, '实验') })
+        )),
+        P.sectionTitle('插件详情'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('plugin', 's') + 'dsh-chart' + h('span', { class: 'metric' }, 'v1.4.0')),
+          P.kv('来源', '插件市场 · 签名已校验'),
+          P.kv('权限', '读取回复内容 · 渲染卡片'),
+          P.kv('原生界面', '工具卡 / 面板'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' },
+            h('button', { class: 'btn' }, '原生设置'), h('button', { class: 'btn' }, '它的网页界面'), h('button', { class: 'btn danger' }, '卸载'))
+        ))
+      )
+    );
+  };
+
+  pages.mcp = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '连接器与 MCP', '5 个连接器 · 2 个 MCP 服务器'),
+      h('div', { class: 'scroll' },
+        P.sectionTitle('连接器'),
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'link', n: '飞书', d: '未授权', val: '连接' }),
+          row({ lead: 'link', n: '企业微信', d: '未授权', val: '连接' }),
+          row({ lead: 'link', n: '钉钉', d: '已过期', val: '重新授权' }),
+          row({ lead: 'link', n: 'Notion', d: '已连接 · 3 个页面', val: '已连接' }),
+          row({ lead: 'link', n: 'Linear', d: '未授权', val: '连接' })
+        )),
+        P.sectionTitle('MCP 服务器'),
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'server', n: 'filesystem', d: 'HTTP/SSE · 6 个工具', val: '已启用' }),
+          row({ lead: 'server', n: 'github', d: 'HTTP/SSE · 14 个工具', val: '已启用' }),
+          row({ lead: 'plus', n: '添加 MCP 服务器', d: 'HTTP / SSE / stdio 远程桥接' }),
+          row({ lead: 'download', n: '从 Codex / Claude Code 导入', d: '读取本机已有配置' })
+        )),
+        h('div', { class: 'section', style: 'padding:12px 16px 20px' },
+          h('div', { class: 'card' },
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, 'stdio 需要远程桥接，本机不提供 stdio 运行环境。授权走 Custom Tabs 与 PKCE，回调地址由应用注册。')
+          )
+        )
+      )
+    );
+  };
+
+  pages.phonecontrol = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '手机操控', '看屏幕、帮你点按，随时可以停'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('shield', 's') + '可以操作手机' + h('span', { style: 'margin-left:auto' }, P.sw(false))),
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '开启后本机引擎可以读取屏幕、点按与输入。密码、验证码、付款与系统设置默认交还给你。')
+        )),
+        P.sectionTitle('确认方式'),
+        h('div', { class: 'section' }, P.seg([{ id: 'always', label: '每次都询问' }, { id: 'task', label: '本任务免确认' }, { id: 'never', label: '始终免确认' }], 'always')),
+        P.sectionTitle('应用名单'),
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'lock', n: '银行与支付', d: '4 个不碰', val: '已拦截' }),
+          row({ lead: 'warn', n: '社交与通讯', d: '1 个每步确认', val: '每步确认' }),
+          row({ lead: 'check', n: '日历与时钟', d: '2 个允许', val: '允许' })
+        )),
+        P.sectionTitle('最近操作'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          row({ lead: 'calendar', n: '新建「周五 15:00 看牙」', d: '日历 · 点按 · 20:41', val: '已执行' }),
+          row({ lead: 'bell', n: '设一个 7:30 的闹钟', d: '时钟 · 打开 App · 20:40', val: '已执行' })
+        ))
+      )
+    );
+  };
+
+  pages.schedules = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '自动化任务', '定时与周期任务'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'list-card' },
+          row({ lead: 'calendar', n: '每天 9:00 汇总昨日提交', d: '工作区 ~/work/dsh · 关联对话 1 个', val: '已启用' }),
+          row({ lead: 'calendar', n: '每周一生成周报草稿', d: '需单独授权', val: '待授权' }),
+          row({ lead: 'plus', n: '新建自动化任务', d: '定时或周期' })
+        )),
+        P.sectionTitle('运行历史'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          row({ lead: 'check', n: '今天 9:00 · 汇总昨日提交', d: '用时 41 秒 · 3 步', val: '成功' }),
+          row({ lead: 'warn', n: '昨天 9:00 · 汇总昨日提交', d: '主机未连接', val: '失败' })
+        ))
+      )
+    );
+  };
+
+  pages.bots = function () {
+    return h('div', { class: 'pane' },
+      pageHead('features', 'DS Bot', '引用片段 · 工作目录'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'list-card' },
+          row({ lead: 'bot', n: '发布检查 Bot', d: '工作目录 ~/work/dsh · 引用 3 段', val: '打开' }),
+          row({ lead: 'bot', n: '周报 Bot', d: '工作目录 ~/work/dsh', val: '打开' }),
+          row({ lead: 'plus', n: '复制一个 Bot', d: '从已有对话创建' })
+        )),
+        h('div', { class: 'section', style: 'padding:12px 16px 20px' },
+          h('div', { class: 'card' },
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '在对话里选中一段文字，点「引用」即可把片段带进 Bot 对话。')
+          )
+        )
+      )
+    );
+  };
+
+  pages.share = function (s) {
+    const overlay = s.view === 'dangerConfirm'
+      ? P.dialog({ t: '撤销这个分享链接？', b: '撤销后拿到链接的人将无法再打开回放。已保存过内容的人不受影响。', danger: true, acts: ['撤销链接', '取消'] })
+      : '';
+    return h('div', { class: 'pane' },
+      pageHead('features', '分享与回放', '一个面板：链接 / 图片 / 文件 / 文字'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, P.seg([{ id: 'link', label: '链接' }, { id: 'image', label: '图片' }, { id: 'file', label: '文件' }, { id: 'text', label: '文字' }], 'link')),
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('link', 's') + '端到端加密回放链接'),
+          h('div', { class: 'code-block' }, 'https://share.example/r/9f2c#k=8b1e…'),
+          h('div', { style: 'font-size:12px;color:var(--on-surface-variant);margin:8px 0' }, '密钥只在链接的 # 之后，服务器看不到内容。过期：7 天。脱敏已开启。'),
+          h('div', { class: 'btn-row' },
+            h('button', { class: 'btn primary' }, '复制链接'), h('button', { class: 'btn' }, '二维码'), h('button', { class: 'btn danger' }, '撤销'))
+        )),
+        P.sectionTitle('我的分享链接'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          row({ lead: 'link', n: '10 月花销表 · 回放', d: '12 条消息 · 7 天后过期', val: '有效' }),
+          row({ lead: 'link', n: '修复登录按钮重复提交 · 回放', d: '已撤销', val: '失效' })
+        ))
+      ),
+      overlay
+    );
+  };
+
+  pages.hive = function () {
+    const cells = [
+      { n: 'DSH · 这台手机', s: '1 在忙 · 10 分钟', busy: true },
+      { n: 'Codex · 书房主机', s: '补全蜂巢跨端测试', busy: true },
+      { n: 'Claude · MacBook', s: '等你允许一个操作', busy: true },
+      { n: 'Qwen Code · 云主机 2', s: '校对构建机产物哈希', busy: true },
+      { n: 'Gemini CLI · MacBook', s: '扫完依赖锁文件', busy: false },
+      { n: 'Goose · 书房主机', s: '整理六语发布说明', busy: false }
+    ];
+    return h('div', { class: 'pane' },
+      pageHead('agent', '蜂巢', '4 台设备 · 7 个在忙'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'honeycomb' }, cells.map(function (c) {
+          return h('div', { class: 'hex' + (c.busy ? ' busy' : '') }, h('div', { class: 'n' }, c.n) + h('div', { class: 's' }, c.s));
+        }).join(''))),
+        P.sectionTitle('房间'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('users', 's') + '安全与发版门禁' + h('span', { class: 'metric' }, '拆分工作')),
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6;margin-bottom:8px' }, '共享任务板：修复登录重复提交 2/4、补全蜂巢跨端测试 2/3、手机端实机冒烟 1/2。'),
+          h('div', { class: 'btn-row' }, h('button', { class: 'btn' }, '任务板'), h('button', { class: 'btn' }, '各自作答'))
+        )),
+        P.sectionTitle('等你决定'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'card', style: 'border:1px solid var(--status-warning)' },
+          h('div', { class: 'card-head' }, icon('warn', 's') + 'Claude 等你允许' + h('span', { class: 'metric' }, '15 分钟')),
+          h('div', { class: 'code-block', style: 'margin:8px 0' }, 'python3 tooling/release_assets.py --verify dist/v2.1.0'),
+          h('div', { class: 'btn-row' },
+            h('button', { class: 'btn primary' }, '允许'), h('button', { class: 'btn' }, '拒绝'),
+            h('button', { class: 'btn ghost' }, '允许此类 · 本房间放行'))
+        ))
+      )
+    );
+  };
+
+  pages.tavern = function () {
+    return h('div', { class: 'pane' },
+      pageHead('features', '酒馆', '角色卡 · 舞台 · 群聊'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'grid2' },
+          h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon('book', 's')), h('span', null, '书架'), h('span', { class: 'd' }, '12 个角色')),
+          h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon('users', 's')), h('span', null, '群聊'), h('span', { class: 'd' }, '3 个进行中')),
+          h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon('image', 's')), h('span', null, '舞台'), h('span', { class: 'd' }, '背景与立绘')),
+          h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon('upload', 's')), h('span', null, '导入角色卡'), h('span', { class: 'd' }, 'PNG / JSON'))
+        )),
+        P.sectionTitle('最近对话'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          row({ lead: 'book', n: '深夜便利店', d: '32 条消息 · 昨天', val: '继续' }),
+          row({ lead: 'book', n: '星际信使', d: '8 条消息 · 上周', val: '继续' })
+        ))
+      )
+    );
+  };
+
+  pages.pets = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '宠物与创意工坊', '自有素材 · 不使用第三方形象'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('spark', 's') + '状态宠物' + h('span', { class: 'metric' }, '已选：像素鲸')),
+          h('div', { style: 'display:flex;gap:10px;align-items:center;padding:6px 0' },
+            h('span', { style: 'width:52px;height:40px;border-radius:16px 16px 12px 12px;background:var(--accent-soft);border:1px solid var(--outline-variant);display:inline-flex;align-items:center;justify-content:center;color:var(--primary)' }, icon('spark')),
+            h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '干活时敲代码、做完翻跟头、闲下来打盹。形象与动效均为本项目自有占位素材。')
+          ),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' },
+            h('button', { class: 'btn' }, 'App 外悬浮'), h('button', { class: 'btn' }, '画中画'), h('button', { class: 'btn ghost' }, '让 AI 做宠物'))
+        )),
+        P.sectionTitle('创意工坊'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, h('div', { class: 'list-card' },
+          row({ lead: 'palette', n: '主题包', d: '12 个社区主题 · 支持临时预览', val: '浏览' }),
+          row({ lead: 'spark', n: '宠物包', d: '5 个社区宠物', val: '浏览' }),
+          row({ lead: 'upload', n: '我的投稿', d: '2 个已发布', val: '' })
+        ))
+      )
+    );
+  };
+
+  pages.companion = function () {
+    return h('div', { class: 'pane' },
+      pageHead('features', '伙伴小屋', '五页签 · 记忆留在手机本地'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card', style: 'text-align:center;padding:24px 16px' },
+          h('div', { style: 'width:96px;height:96px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--outline-variant);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:var(--primary)' }, icon('spark', 'l')),
+          h('div', { style: 'font-size:15px;font-weight:600;margin-bottom:4px' }, '全屏玻璃球 · 自有占位形象'),
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, '平时闲聊；干活时也能让她在蜂巢里拉人处理，做完再叫你。记忆只保存在这台手机上。')
+        )),
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'list-card' },
+          row({ lead: 'heart', n: '她一直在', d: '看屏与通知留意', right: P.sw(true) }),
+          row({ lead: 'users', n: '门廊', d: '结契串门 · 明信片', val: '3 位好友' }),
+          row({ lead: 'globe', n: '鲸屿', d: '3D 盒庭 · 纸面卡片', val: '已领取' })
+        )),
+        h('div', { class: 'bottom-nav', style: 'margin-top:14px;border-radius:16px;border:1px solid var(--outline-variant)' },
+          h('button', { class: 'nav-item active' }, h('span', { class: 'pill' }, icon('heart', 's')), '小屋'),
+          h('button', { class: 'nav-item' }, h('span', { class: 'pill' }, icon('book', 's')), '记忆'),
+          h('button', { class: 'nav-item' }, h('span', { class: 'pill' }, icon('comment', 's')), '交代'),
+          h('button', { class: 'nav-item' }, h('span', { class: 'pill' }, icon('spark', 's')), '她')
+        )
+      )
+    );
+  };
+})();
+
+</script>
+  <script>
+(function () {
+  const P = window.PROTO;
+  const h = P.h, icon = P.icon, row = P.row, listCard = P.listCard, capsule = P.capsule;
+  const pages = (P.pages = P.pages || {});
+
+  function pageHead(back, title, sub) {
+    return P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: title, sub: sub || '', dot: '' });
+  }
+
+  pages.settings = function (s) {
+    return h('div', { class: 'pane' },
+      h('div', { class: 'scroll' },
+        h('div', { class: 'page-head', style: 'padding-top:10px' },
+          h('button', { class: 'circle-btn', 'data-back': '1', title: '返回' }, icon('arrowL', 's')),
+          h('div', { class: 'page-title' }, '设置')),
+        h('div', { class: 'section', style: 'padding-top:8px' },
+          h('div', { class: 'search-box', style: 'margin:0 0 12px' }, icon('search', 's') + '搜索设置'),
+          h('div', { class: 'card' },
+            h('div', { class: 'card-head' }, icon('key', 's') + 'DeepSeek · API Key' + h('span', { class: 'metric' }, '余额 ¥42.10')),
+            h('div', { style: 'display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-surface-variant)' },
+              h('i', { class: 'dot' }), '本机引擎 · 运行中 · 沙盒内移植版 0.1.0-port')
+          )
+        ),
+        P.sectionTitle('AI'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'spark', n: '模型', val: 'V4 Pro', go: 'models' }),
+          row({ lead: 'shield', n: '权限', val: '工作区内修改' }),
+          row({ lead: 'heart', n: '个性化', val: '个人偏好 · 可视化回复' }),
+          row({ lead: 'bot', n: 'Agent 预设', val: '标准模式' })
+        ])),
+        P.sectionTitle('能力'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'phone', n: '手机操控', val: '未开启', go: 'phonecontrol' }),
+          row({ lead: 'globe', n: '联网搜索', val: '主机已注册 2 个' }),
+          row({ lead: 'plugin', n: '插件', val: '2 个已启用', go: 'plugins' }),
+          row({ lead: 'link', n: '连接器与 MCP', val: '5 + 2', go: 'mcp' }),
+          row({ lead: 'image', n: '图像与视频', val: '未配置' }),
+          row({ lead: 'calendar', n: '自动化任务', val: '2 个', go: 'schedules' })
+        ])),
+        P.sectionTitle('外观'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'palette', n: '主题', val: '雾蓝 · 浅色', go: 'theme' }),
+          row({ lead: 'chat', n: '对话字号', val: '16' }),
+          row({ lead: 'layers', n: '完成后收起过程', right: P.sw(true) }),
+          row({ lead: 'spark', n: '宠物', val: '像素鲸', go: 'pets' })
+        ])),
+        P.sectionTitle('通用'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'settings', n: '界面', val: '原生 · 精简模式关', go: 'interface' }),
+          row({ lead: 'volume', n: '声音与触感', val: '标准' }),
+          row({ lead: 'globe', n: '语言', val: '简体中文' }),
+          row({ lead: 'bell', n: '通知', val: '已开启' }),
+          row({ lead: 'mic', n: '语音', val: '自动' }),
+          row({ lead: 'speed', n: '性能', val: '自动' }),
+          row({ lead: 'battery', n: '后台运行', val: '需设置' }),
+          row({ lead: 'lock', n: '系统权限', val: '3 项' }),
+          row({ lead: 'share', n: '隐私与分享', val: '我的分享链接', go: 'share' })
+        ])),
+        P.sectionTitle('主机'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'cpu', n: '本机引擎', val: '运行中', go: 'engine' }),
+          row({ lead: 'terminal', n: 'Linux 沙盒（DSH 可调用）', val: '运行中 · Alpine', go: 'linuxsandbox' }),
+          row({ lead: 'server', n: '远程主机', val: '2 台', go: 'remote' }),
+          row({ lead: 'shield', n: '沙盒与移植版', val: '就绪 · 4 项能力', go: 'sandbox' }),
+          row({ lead: 'settings', n: '引擎参数', val: '运行 / 插件' })
+        ])),
+        P.sectionTitle('帮助与关于'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, listCard([
+          row({ lead: 'comment', n: '使用帮助', d: '把「这个 App 能做什么」带入新对话' }),
+          row({ lead: 'users', n: '社区', val: '论坛与交流群' }),
+          row({ lead: 'target', n: '诊断', val: '环境 · 导出诊断包', go: 'diagnostics' }),
+          row({ lead: 'db', n: '应用存储占用', val: '312 MB' }),
+          row({ lead: 'info', n: '关于', val: 'v0.1.1-ui-beta', go: 'about' })
+        ]))
+      )
+    );
+  };
+
+  pages.interface = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '界面', '模式 · 首页 · 快捷入口'),
+      h('div', { class: 'scroll' },
+        P.sectionTitle('精简模式'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6;margin-bottom:10px' }, '关掉一项，它就从侧栏、模式、设置与全部功能里收起；数据都留着。'),
+          h('div', { class: 'btn-row' }, h('button', { class: 'btn' }, '伙伴小屋'), h('button', { class: 'btn' }, '酒馆'), h('button', { class: 'btn' }, '桌宠'), h('button', { class: 'btn' }, '鲸屿卡片'), h('button', { class: 'btn' }, '社区'))
+        )),
+        P.sectionTitle('模式与首页'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'rocket', n: '启动时进入', val: '工作' }),
+          row({ lead: 'globe', n: '首页界面', val: '原生', go: 'web' }),
+          row({ lead: 'phone', n: '手机布局', d: '为手机屏幕重排网页版', right: P.sw(true) }),
+          row({ lead: 'expand', n: '小屏并排布局', d: '空间足够时对话列表与聊天并排', right: P.sw(false) }),
+          row({ lead: 'split', n: '右侧对话详情', val: '记住上次' })
+        ])),
+        P.sectionTitle('对话与快捷'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'chat', n: '聊天建议', right: P.sw(true) }),
+          row({ lead: 'terminal', n: '外接键盘按 Enter 发送', right: P.sw(false) }),
+          row({ lead: 'grid', n: '表格底色', right: P.sw(true) }),
+          row({ lead: 'layers', n: '生成中默认排队发送', d: '关闭时默认插话', right: P.sw(false) }),
+          row({ lead: 'arrowL', n: '左滑快捷入口', val: '插件 · 本机引擎 · 设置' })
+        ])),
+        P.sectionTitle('网页版显示与发送'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'code', n: '显示代码工作视图', right: P.sw(true) }),
+          row({ lead: 'layers', n: '工作步骤展示与收起时机', val: '完成后收起' }),
+          row({ lead: 'speed', n: '性能与用量', val: '显示' }),
+          row({ lead: 'send2', n: 'AI 工作时怎么发送', val: '插话' }),
+          row({ lead: 'link', n: '链接怎么打开', val: '应用内标签页' }),
+          row({ lead: 'terminal', n: '手机网页界面按回车发送', right: P.sw(false) })
+        ])),
+        P.sectionTitle('声音与触感'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, listCard([
+          row({ lead: 'volume', n: '触感反馈', right: P.sw(true) }),
+          row({ lead: 'volume', n: '界面音效', right: P.sw(true) }),
+          row({ lead: 'volume', n: '回复输出时轻震', right: P.sw(true) }),
+          row({ lead: 'speed', n: '点击触感强度', val: '标准' })
+        ]))
+      )
+    );
+  };
+
+  pages.theme = function (s) {
+    const accents = P.ACCENTS.map(function (a) {
+      return h('button', { class: 'proto-dot', style: 'width:34px;height:34px;border-radius:50%;border:2px solid ' + (a.id === s.accent ? 'var(--on-surface)' : 'transparent') + ';background:' + a.color + ';padding:0', 'data-accent': a.id, title: a.name });
+    }).join('');
+    return h('div', { class: 'pane' },
+      pageHead('settings', '主题', '明暗 · 配色 · 图标 · 壁纸'),
+      h('div', { class: 'scroll' },
+        P.sectionTitle('外观'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { class: 'grid3' },
+            h('button', { class: 'tile', 'data-theme-btn': 'light', style: s.theme === 'light' ? 'border-color:var(--primary)' : '' },
+              h('span', { style: 'width:100%;height:54px;border-radius:10px;background:#fff;border:1px solid #e3e6ee' }),
+              h('span', null, '浅色')),
+            h('button', { class: 'tile', 'data-theme-btn': 'dark', style: s.theme === 'dark' ? 'border-color:var(--primary)' : '' },
+              h('span', { style: 'width:100%;height:54px;border-radius:10px;background:#1f2228' }),
+              h('span', null, '深色')),
+            h('button', { class: 'tile' },
+              h('span', { style: 'width:100%;height:54px;border-radius:10px;background:linear-gradient(90deg,#fff 50%,#1f2228 50%)' }),
+              h('span', null, '跟随系统'))
+          )
+        )),
+        P.sectionTitle('配色'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px' }, accents),
+          h('div', { style: 'display:flex;gap:14px;font-size:11px;color:var(--on-surface-variant);margin-bottom:12px' },
+            P.ACCENTS.map(function (a) { return h('span', { style: 'width:34px;text-align:center' }, a.name); }).join('')),
+          h('div', { class: 'row', style: 'padding:0' }, h('span', { class: 'lead' }, icon('image', 's')), h('div', { class: 'txt' }, h('div', { class: 'n' }, '跟随壁纸')), P.sw(false)),
+          h('div', { class: 'row', style: 'padding:0;margin-top:8px' }, h('span', { class: 'lead' }, icon('palette', 's')), h('div', { class: 'txt' }, h('div', { class: 'n' }, '自定义'), h('div', { class: 'd' }, '拖动色相条或粘贴六位色值')))
+        )),
+        P.sectionTitle('功能图标'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { class: 'grid3' },
+            h('button', { class: 'tile', style: 'border-color:var(--primary)' }, h('span', { class: 'ico' }, icon('terminal', 's')), h('span', null, '扁平双色')),
+            h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon('grid', 's')), h('span', null, '极简几何')),
+            h('button', { class: 'tile' }, h('span', { class: 'ico' }, icon('spark', 's')), h('span', null, '玻璃渐变'))
+          )
+        )),
+        P.sectionTitle('桌面图标与启动画面'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'phone', n: '桌面图标', val: '雾蓝' }),
+          row({ lead: 'image', n: '启动画面', val: '默认' }),
+          row({ lead: 'image', n: '壁纸', val: '默认' })
+        ])),
+        P.sectionTitle('对话阅读'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, listCard([
+          row({ lead: 'chat', n: '对话字号', val: '16' }),
+          row({ lead: 'layers', n: '助手回复样式', val: '无框' }),
+          row({ lead: 'layers', n: '生成中保留条数', val: '7' }),
+          row({ lead: 'history', n: '回复结束后回到开头', right: P.sw(false) }),
+          row({ lead: 'eye', n: '隐藏行内思考', right: P.sw(false) })
+        ]))
+      )
+    );
+  };
+
+  pages.engine = function (s) {
+    const steps = ['校验移植版清单', '准备沙盒目录', '启动引擎进程', '健康检查', '恢复上次对话'];
+    return h('div', { class: 'pane' },
+      pageHead('settings', '本机引擎', '沙盒内 DSH Linux 版 Android 移植版'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('cpu', 's') + '运行中' + h('span', { class: 'metric' }, '2 小时 14 分')),
+          P.kv('移植版', 'DSH Linux 版 Android 移植版'),
+          P.kv('版本', '0.1.0-port'),
+          P.kv('协议版本', '1.0.0'),
+          P.kv('标注', '兼容实现（非官方移植）'),
+          P.kv('运行位置', ':sandbox 独立进程'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' },
+            h('button', { class: 'btn' }, '重启'), h('button', { class: 'btn' }, '停止'), h('button', { class: 'btn danger' }, '重置本机数据'))
+        )),
+        P.sectionTitle('启动分步'),
+        h('div', { class: 'section' }, h('div', { class: 'card' }, steps.map(function (st, i) {
+          return h('div', { class: 'kv' },
+            h('span', { class: 'k', style: 'width:24px' }, i < 4 ? icon('check', 's') : icon('refresh', 's')),
+            h('span', { class: 'v', style: 'text-align:left;flex:1' }, st),
+            h('span', { style: 'font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)' }, (i + 1) * 120 + 'ms'));
+        }).join('') +
+          h('div', { class: 'btn-row', style: 'margin-top:10px' }, h('button', { class: 'btn' }, '取消初始化')))),
+        P.sectionTitle('启动模式'),
+        h('div', { class: 'section' }, P.seg([{ id: 'compat', label: '兼容' }, { id: 'fast', label: '实验加速' }, { id: 'direct', label: '直接' }], 'compat')),
+        P.sectionTitle('最近日志'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, h('div', { class: 'code-block' },
+          '20:16:02 INFO  engine ready port=0.1.0-port proto=1.0.0\n' +
+          '20:16:03 INFO  session restored id=01J9…\n' +
+          '20:18:41 WARN  capability denied cap=net.outbound\n' +
+          '20:19:05 INFO  stream closed chunks=42'
+        ))
+      )
+    );
+  };
+
+  pages.sandbox = function (s) {
+    const caps = [
+      ['session.read', '读取会话', true],
+      ['session.write', '写入会话', true],
+      ['model.invoke', '调用模型', true],
+      ['tool.invoke', '调用工具', true],
+      ['fs.read', '读取沙盒文件', true],
+      ['fs.write', '写入沙盒文件', false],
+      ['net.outbound', '出站网络', false],
+      ['share.export', '导出分享', false],
+      ['audit.export', '导出审计', false],
+      ['web.serve', '网页版服务', true]
+    ];
+    const overlay = s.view === 'dangerConfirm'
+      ? P.dialog({ t: '关闭沙盒？', b: '关闭后移植版不可用，相关能力会返回明确错误码，不会改用任何 Linux 版二进制执行。', danger: true, acts: ['关闭沙盒', '取消'] })
+      : '';
+    return h('div', { class: 'pane' },
+      pageHead('settings', '沙盒与移植版', '能力授权 · 用量 · 审计'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('shield', 's') + '就绪' + h('span', { style: 'margin-left:auto' }, P.sw(true))),
+          P.kv('移植版', 'DSH Linux 版 Android 移植版'),
+          P.kv('版本', '0.1.0-port'),
+          P.kv('协议版本', '1.0.0'),
+          P.kv('进程', ':sandbox'),
+          h('div', { style: 'font-size:12px;color:var(--on-surface-variant);margin-top:6px' }, '沙盒默认不开放任何能力；宿主只能通过 AIDL 受控接口调用移植版。')
+        )),
+        P.sectionTitle('能力授权'),
+        h('div', { class: 'section' }, listCard(caps.map(function (c) {
+          return h('div', { class: 'row' },
+            h('span', { class: 'lead' }, icon('lock', 's')),
+            h('div', { class: 'txt' }, h('div', { class: 'n' }, c[1]), h('div', { class: 'd' }, c[0])),
+            P.sw(c[2]));
+        }))),
+        P.sectionTitle('用量'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { style: 'font-size:13px;margin-bottom:6px' }, '内存 148 MB / 512 MB'),
+          h('div', { class: 'progress', style: 'margin-bottom:12px' }, '<i style="width:29%"></i>'),
+          h('div', { style: 'font-size:13px;margin-bottom:6px' }, '文件配额 1.2 GB / 4 GB'),
+          h('div', { class: 'progress', style: 'margin-bottom:12px' }, '<i style="width:30%"></i>'),
+          h('div', { style: 'font-size:13px;margin-bottom:6px' }, '出站次数 0 / 200（未授权）'),
+          h('div', { class: 'progress' }, '<i style="width:0%"></i>')
+        )),
+        P.sectionTitle('最近调用'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, h('div', { class: 'code-block' },
+          '20:16:02 invoke port.selftest → ok\n' +
+          '20:16:03 stream port.stream.echo → 42 chunks\n' +
+          '20:18:41 invoke model.invoke → denied (cap)\n' +
+          '20:19:05 cancel 01J9… → ok'
+        ))
+      ),
+      overlay
+    );
+  };
+
+  pages.remote = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '远程主机', 'SSH · DSH Remote'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, listCard([
+          row({ lead: 'laptop', n: '电脑', d: 'me@192.168.1.20:22 · 密钥认证', val: '已连接' }),
+          row({ lead: 'server', n: '工作室 Mac', d: 'DSH Remote · macOS', val: '在线' }),
+          row({ lead: 'plus', n: '添加主机', d: 'SSH 或 DSH Remote' })
+        ])),
+        P.sectionTitle('添加 SSH 主机'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          P.kv('名称', '书房主机'),
+          P.kv('Host', '192.168.1.20'),
+          P.kv('Port', '22'),
+          P.kv('User', 'me'),
+          P.kv('认证', '密钥'),
+          P.kv('主机指纹', 'SHA-256 9f:2c:…（首次需手动比对）'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' },
+            h('button', { class: 'btn primary' }, '测试连接'), h('button', { class: 'btn' }, '保存'))
+        )),
+        P.sectionTitle('测试分步'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, h('div', { class: 'card' },
+          P.kv('DNS', '12 ms'),
+          P.kv('TCP', '38 ms'),
+          P.kv('SSH 握手', '96 ms'),
+          P.kv('认证', '142 ms'),
+          P.kv('健康检查', '210 ms')
+        ))
+      )
+    );
+  };
+
+  pages.diagnostics = function (s) {
+    const overlay = s.view === 'logPreview' ? P.statePane('logPreview') : '';
+    return h('div', { class: 'pane' },
+      pageHead('settings', '诊断', '环境 · 启动时间线 · 日志'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('info', 's') + '环境'),
+          P.kv('应用版本', 'v0.1.1-ui-beta'),
+          P.kv('系统', 'Android 15 · API 35'),
+          P.kv('移植版', '0.1.0-port · 协议 1.0.0'),
+          P.kv('沙盒', '就绪'),
+          P.kv('WebView', '宿主前端 · 127.0.0.1:8787')
+        )),
+        P.sectionTitle('启动时间线'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          P.kv('检查配置', '0 ms'),
+          P.kv('绑定沙盒', '120 ms'),
+          P.kv('握手与版本协商', '260 ms'),
+          P.kv('健康检查', '410 ms'),
+          P.kv('首帧可操作', '780 ms')
+        )),
+        P.sectionTitle('错误码'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'warn', n: 'DSH-E-4001', d: '能力未授权 · 3 次', val: '复制' }),
+          row({ lead: 'warn', n: 'DSH-E-2011', d: '流式中断 · 1 次', val: '复制' })
+        ])),
+        P.sectionTitle('操作'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, listCard([
+          row({ lead: 'download', n: '导出诊断包', d: '默认脱敏，不可关闭' }),
+          row({ lead: 'spark', n: '让 AI 看诊断', d: '把诊断摘要带入新对话' }),
+          row({ lead: 'refresh', n: '重启引擎', val: '需确认' }),
+          row({ lead: 'trash', n: '清除缓存', val: '需确认' })
+        ]))
+      ),
+      overlay
+    );
+  };
+
+  pages.about = function () {
+    return h('div', { class: 'pane' },
+      pageHead('settings', '关于', 'v0.1.1-ui-beta'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card', style: 'text-align:center;padding:22px 16px' },
+          h('div', { style: 'width:64px;height:64px;border-radius:20px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;margin:0 auto 10px' }, icon('wave', 'l')),
+          h('div', { style: 'font-size:17px;font-weight:600' }, 'DSH'),
+          h('div', { style: 'font-size:12px;color:var(--on-surface-variant);margin-top:4px' }, 'v0.1.1-ui-beta (2)')
+        )),
+        h('div', { class: 'section', style: 'padding-top:12px;padding-bottom:24px' }, listCard([
+          row({ lead: 'refresh', n: '检查更新', val: '已是最新' }),
+          row({ lead: 'download', n: '更新下载源', val: '自动' }),
+          row({ lead: 'book', n: '开源许可', val: '第三方组件' }),
+          row({ lead: 'users', n: '项目贡献者', val: '' }),
+          row({ lead: 'info', n: '项目许可与素材', d: '不使用第三方名称、标识与吉祥物' })
+        ]))
+      )
+    );
+  };
+
+  pages.states = function () {
+    const items = [
+      ['empty', '空', '还没有对话', '点「新对话」开始'],
+      ['loading', '加载', '骨架占位', '首屏骨架，次级内联 loading'],
+      ['error', '错误', '错误码 + 重试 + 诊断', 'DSH-E-2001'],
+      ['offline', '离线', '横幅 + 发送暂停', '历史可读'],
+      ['unconfigured', '未配置', '缺模型渠道或主机', '给出主操作'],
+      ['permissionDenied', '权限拒绝', '内联说明 + 去设置', 'DSH-E-3004'],
+      ['connecting', '连接中', '分步进度 + 可取消', '本机 / 远程'],
+      ['experimental', '实验', '紫虚线 + 实验胶囊', '首次启用需确认'],
+      ['dangerConfirm', '危险确认', '不可恢复 + 默认取消', '遮罩不关闭'],
+      ['permissionExplain', '权限说明', '逐项说明用途', '可暂不开启'],
+      ['logPreview', '日志预览', '前 50 行 + 脱敏不可关', '导出走系统分享']
+    ];
+    return h('div', { class: 'pane' },
+      pageHead('chat', '全局状态样例', '11 类 + 默认态'),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px;padding-bottom:24px' }, listCard(items.map(function (it) {
+          return row({ lead: 'info', n: it[1], d: it[2] + ' · ' + it[3], val: '查看', go: 'chat' });
+        })))
+      )
+    );
+  };
+
+  pages.ds = function () {
+    const T = P.T;
+    const skin = T.skins.dshgo;
+    const swatches = [];
+    Object.keys(skin.light.color).forEach(function (k) {
+      const v = skin.light.color[k];
+      if (typeof v === 'string' && v.charAt(0) === '#') {
+        swatches.push(h('div', { class: 'ds-swatch', style: 'background:' + v + ';color:' + (isDark(v) ? '#fff' : '#1f2228') }, k + '<br>' + v));
+      }
+    });
+    Object.keys(skin.light.status).forEach(function (k) {
+      const v = skin.light.status[k];
+      swatches.push(h('div', { class: 'ds-swatch', style: 'background:' + v + ';color:' + (isDark(v) ? '#fff' : '#1f2228') }, 'status.' + k + '<br>' + v));
+    });
+    const accents = P.ACCENTS.map(function (a) {
+      return h('div', { class: 'ds-swatch', style: 'background:' + a.color + ';color:#fff' }, a.name + '<br>' + a.color);
+    }).join('');
+    const typo = Object.keys(skin.typography).map(function (k) {
+      const t = skin.typography[k];
+      return h('div', { style: 'font-size:' + t.size + 'px;line-height:' + t.lineHeight + 'px;font-weight:' + t.weight + ';font-family:' + (t.family === 'mono' ? 'var(--font-mono)' : 'var(--font-sans)') + ';margin-bottom:6px' }, k + ' · ' + t.size + '/' + t.lineHeight + ' · ' + t.weight);
+    }).join('');
+    const comp = Object.keys(skin.components).map(function (k) {
+      return h('div', { style: 'font-family:var(--font-mono);font-size:11px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.06)' }, k + ' = ' + JSON.stringify(skin.components[k]));
+    }).join('');
+    return h('div', { class: 'ds-wrap' },
+      h('button', { class: 'btn', 'data-back': '1', style: 'margin-bottom:14px' }, '返回聊天'),
+      h('div', { style: 'font-size:22px;font-weight:700;margin-bottom:4px' }, '设计系统 · 三套皮肤'),
+      h('div', { style: 'font-size:12px;color:#5b6270;margin-bottom:16px' }, '数据源 design/tokens.json · schema ' + T.meta.schemaVersion + ' · 皮肤 ' + T.meta.skins.join(' / ') + ' · DSH Go 配色 ' + T.meta.accents.length + ' 套 · 明暗 2 套'),
+      h('div', { style: 'font-size:13px;font-weight:600;margin:14px 0 8px' }, '配色（浅色）'),
+      h('div', { class: 'ds-grid' }, swatches.join('')),
+      h('div', { style: 'font-size:13px;font-weight:600;margin:18px 0 8px' }, '六套主题配色'),
+      h('div', { class: 'ds-grid' }, accents),
+      h('div', { style: 'font-size:13px;font-weight:600;margin:18px 0 8px' }, '排印'),
+      h('div', { class: 'card', style: 'background:#fff' }, typo),
+      h('div', { style: 'font-size:13px;font-weight:600;margin:18px 0 8px' }, '组件度量'),
+      h('div', { class: 'card', style: 'background:#fff' }, comp),
+      h('div', { style: 'font-size:13px;font-weight:600;margin:18px 0 8px' }, '组件样例'),
+      h('div', { class: 'card', style: 'background:#fff' },
+        h('div', { class: 'btn-row', style: 'margin-bottom:12px' },
+          h('button', { class: 'btn primary' }, '主按钮'), h('button', { class: 'btn' }, '次按钮'),
+          h('button', { class: 'btn danger' }, '危险'), h('button', { class: 'btn ghost' }, '文字按钮')),
+        h('div', { class: 'btn-row', style: 'margin-bottom:12px' },
+          capsule('运行中', ''), capsule('待确认', 'warn'), capsule('已失败', 'err'), capsule('实验', 'exp'), capsule('离线', 'idle')),
+        h('div', { class: 'input-pill', style: 'margin-bottom:12px' },
+          h('button', { class: 'plus' }, icon('plus')),
+          h('div', { class: 'ph' }, '给 DSH 发消息…'),
+          h('button', { class: 'mic' }, icon('mic')),
+          h('button', { class: 'send' }, icon('send', 's'))),
+        h('div', { class: 'summary-row' }, icon('check', 's') + '已完成 · 3 次工具调用 · 1 条消息' + h('span', { class: 'chev' }, icon('chevD', 's'))),
+        h('div', { class: 'proc-row' }, icon('refresh', 's') + h('span', { class: 'step-tag' }, '运行') + 'python3 make_chart.py'),
+        h('div', { class: 'bubble-user', style: 'margin:10px 0' }, '用户气泡 · 右对齐 · 最大宽 80%'),
+        h('div', { class: 'reply' }, '助手回复默认无框，可切换为卡片或左竖线。'),
+        h('div', { class: 'card', style: 'margin-top:10px' },
+          h('div', { class: 'card-head' }, icon('layers', 's') + '交付了 2 个文件'),
+          h('div', { class: 'file-row' }, h('div', { class: 'file-tile' }, icon('grid')), h('div', { class: 'file-meta' }, h('div', { class: 'n' }, '10月花销表.xlsx'), h('div', { class: 'd' }, '按类别汇总 · 3 个工作表'))))
+      )
+    );
+  };
+
+  function isDark(hex) {
+    const v = hex.replace('#', '');
+    const r = parseInt(v.substring(0, 2), 16), g = parseInt(v.substring(2, 4), 16), b = parseInt(v.substring(4, 6), 16);
+    return (r * 0.299 + g * 0.587 + b * 0.114) < 140;
+  }
+})();
+
+</script>
+  <script>
+(function () {
+  const P = window.PROTO;
+  const h = P.h, icon = P.icon, row = P.row, listCard = P.listCard, capsule = P.capsule;
+  const pages = (P.pages = P.pages || {});
+
+  pages.linuxsandbox = function (s) {
+    const overlay = s.view === 'dangerConfirm'
+      ? P.dialog({ t: '重置运行环境？', b: '将删除本机数据后重新安装运行环境，用于修复无法启动的环境。可选保留界面配置与技能。此操作不可撤销，需要的对话请先导出。', danger: true, acts: ['删除并重置', '取消'] })
+      : (s.view === 'permissionExplain'
+        ? P.dialog({ t: '开放工作区共享？', b: '允许外部支持 SAF 的文件管理器读写 /root/workspace。关闭后立即收回外部书签权限。电脑 USB（MTP）不会显示这些目录。', acts: ['开启共享', '取消'] })
+        : '');
+
+    const install = h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+      h('div', { class: 'card-head' }, icon('download', 's') + '安装运行环境' + h('span', { class: 'metric' }, '约 220 MB')),
+      h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6;margin-bottom:10px' }, '在应用内安装 Alpine Linux、Node 与 DSH 运行时，无需 Root，也不用另装 Termux。请预留约 220 MB 空间。'),
+      P.kv('校验运行环境', '完成'),
+      P.kv('解压 Alpine', '完成'),
+      P.kv('安装 Node 22', '进行中'),
+      P.kv('写入 DSH 运行时', '等待'),
+      P.kv('健康检查', '等待'),
+      h('div', { class: 'btn-row', style: 'margin-top:10px' }, h('button', { class: 'btn' }, '取消初始化'), h('button', { class: 'btn ghost' }, '查看日志'))
+    ));
+
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: 'Linux 沙盒', sub: 'DSH 可调用 · Alpine Linux', dot: '' }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('cpu', 's') + '运行中' + h('span', { class: 'metric' }, '2 小时 14 分')),
+          P.kv('系统', 'Alpine Linux 3.21 · aarch64'),
+          P.kv('运行时', 'DSH 0.1.0-port · Node 22.14.0'),
+          P.kv('监听', '127.0.0.1:3080'),
+          P.kv('工作区', '/root/workspace'),
+          P.kv('DSH 调用', '已授权 · 4 项能力'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' },
+            h('button', { class: 'btn' }, '启动'), h('button', { class: 'btn' }, '停止'), h('button', { class: 'btn' }, '重启'))
+        )),
+        h('div', { class: 'section', style: 'padding-top:10px' },
+          P.banner('warn', '启动方式：兼容启动（tawcroot 失败，可停止后重试）', '重试')
+        ),
+        install,
+        P.sectionTitle('运行环境'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'cpu', n: 'DSH', d: '内置版本 0.1.0-port', val: '运行中' }),
+          row({ lead: 'code', n: 'Node.js', d: '内置 22.14.0', val: '运行中' }),
+          row({ lead: 'db', n: 'Alpine', d: '3.21 基础系统', val: '已解压' }),
+          row({ lead: 'code', n: 'Python', d: '3.11 · /opt/python/bin', val: '可用' }),
+          row({ lead: 'refresh', n: '检查更新', d: '引擎随应用更新', val: '已是最新' })
+        ])),
+        P.sectionTitle('启动与后台'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'rocket', n: '打开 App 时自动启动', right: P.sw(true) }),
+          row({ lead: 'x', n: '划掉任务时停止本机引擎', right: P.sw(false) }),
+          row({ lead: 'shield', n: '自动进入安全模式', d: '连续两次启动失败后不加载插件', right: P.sw(true) }),
+          row({ lead: 'warn', n: '以安全模式启动', val: '手动' })
+        ])),
+        P.sectionTitle('日志'),
+        h('div', { class: 'section' }, h('div', { class: 'code-block' },
+          '20:16:01 INFO  runtime unpacked ubuntu=22.04 node=22.14.0\n' +
+          '20:16:02 INFO  tawcroot failed code=1, fallback=compat\n' +
+          '20:16:03 INFO  engine listening 127.0.0.1:3080\n' +
+          '20:18:41 WARN  sandbox.exec denied cap=net.outbound\n' +
+          '20:19:05 INFO  workspace mounted /root/workspace'
+        )),
+        P.sectionTitle('高级'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'globe', n: '网络代理', d: '不含账号密码的 HTTP / HTTPS 地址', val: '未设置' }),
+          row({ lead: 'memory', n: '本机引擎堆上限', d: '仅限制 Node 老生代堆', val: '自动' }),
+          row({ lead: 'wifi', n: '本机引擎 DNS', d: '最多 3 个 IP，空格或逗号分隔', val: '自动' }),
+          row({ lead: 'clock', n: '本机引擎启动超时', val: '3 分钟' }),
+          row({ lead: 'terminal', n: '启动方式', val: '直接 / 兼容' }),
+          row({ lead: 'history', n: '启用工作区索引救援', d: '索引损坏时用独立救援索引', right: P.sw(false) }),
+          row({ lead: 'refresh', n: '恢复使用原索引', val: '可用' })
+        ])),
+        P.sectionTitle('Alpine 目录共享（SAF）'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'folderOpen', n: '开放工作区共享', d: '外部文件管理器读写 /root/workspace', right: P.sw(true) }),
+          row({ lead: 'warn', n: 'Alpine 根目录（维护模式）', d: '高危检修开关，先彻底停止引擎', right: P.sw(false) }),
+          row({ lead: 'folder', n: '在文件管理器中查看', val: '打开' }),
+          row({ lead: 'save', n: '备份家目录', d: '仅维护模式可用 · 未加密 ZIP' })
+        ])),
+        P.sectionTitle('DSH 调用沙盒'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('shield', 's') + '沙盒调用审计' + h('span', { class: 'metric' }, '今日 42 次')),
+          P.kv('本分钟', '17 / 120'),
+          P.kv('今日预算', '42 / 2000'),
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6;margin-bottom:8px' }, 'DSH 在对话里执行的命令与文件改动都落在 Linux 沙盒内；能力未授权时返回错误码并记入审计，不会改用任何未移植的 Linux 二进制。'),
+          P.kv('执行命令', '需确认 · 按权限预设'),
+          P.kv('文件读写', '/root/workspace'),
+          P.kv('拒绝次数', '3'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' }, h('button', { class: 'btn' }, '导出审计'), h('button', { class: 'btn ghost' }, '查看全部'))
+        )),
+        P.sectionTitle('改进点（相对 DSH Go 沙盒系统）'),
+        h('div', { class: 'section' }, h('div', { class: 'card' },
+          h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.8' },
+            '基础系统改用 Alpine（低耗电、约 220 MB，替代 Ubuntu）；能力默认全关，每次调用逐项校验；新增配额与限流（每分钟 120 次、每日 2000 次，超限返回 DSH-E-4006 / DSH-E-4004）；内存与存储硬上限；命令、文件与网络全量审计并可导出；引擎崩溃自动重绑；宿主与沙盒独立进程（:sandbox），仅经 AIDL 受控调用；关闭维护模式共享，工作区共享默认收窄到 /root/workspace；对外标注兼容实现（非官方移植）。')
+        )),
+        P.sectionTitle('重置与卸载'),
+        h('div', { class: 'section', style: 'padding-bottom:24px' }, listCard([
+          row({ lead: 'refresh', n: '重置运行环境', d: '删除本机数据后重新安装，用于修复无法启动的环境', val: '需确认', go: 'linuxsandbox' }),
+          row({ lead: 'trash', n: '卸载运行环境', d: '释放存储空间；对话、工作区与插件都会删除', val: '需确认' })
+        ]))
+      ),
+      overlay
+    );
+  };
+})();
+
+</script>
+  <script>
+(function () {
+  const P = window.PROTO;
+  const h = P.h, icon = P.icon, row = P.row, listCard = P.listCard, capsule = P.capsule;
+  const L = (P.legacy = {});
+
+  function topbar(title, sub, right) {
+    return h('div', { class: 'topbar' },
+      h('button', { class: 'circle-btn', 'data-back': '1', title: '返回', style: 'margin-right:2px' }, icon('arrowL', 's')) +
+      h('div', { style: 'min-width:0;flex:1' }, h('div', { style: 'font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, title) + (sub ? h('div', { style: 'font-size:12px;color:var(--on-surface-variant)' }, sub) : '')),
+      right || ''
+    );
+  }
+
+  function bottomNav(active) {
+    const items = [['chat', '会话', 'chat'], ['plugin', '插件', 'plugins'], ['share', '分享', 'share'], ['settings', '设置', 'settings']];
+    return h('div', { class: 'bottom-nav' }, items.map(function (it) {
+      return h('button', { class: 'nav-item' + (it[0] === active ? ' active' : ''), 'data-go': it[2] },
+        h('span', { class: 'pill' }, icon(it[2] === 'chat' ? 'chat' : it[2] === 'plugins' ? 'plugin' : it[2] === 'share' ? 'share' : 'settings', 's')),
+        it[1]);
+    }).join(''));
+  }
+
+  L.sessions = function (s) {
+    if (s.view !== 'default') {
+      return h('div', { class: 'pane' }, topbar('会话', '本机'), h('div', { class: 'scroll' }, P.statePane(s.view)), bottomNav('chat'));
+    }
+    return h('div', { class: 'pane' },
+      topbar('会话', '本机', h('button', { class: 'circle-btn', 'data-go': 'chat' }, icon('plus', 's'))),
+      h('div', { class: 'section', style: 'padding-top:8px' }, h('div', { class: 'search-box', style: 'margin:0 0 10px' }, icon('search', 's') + '搜索会话')),
+      h('div', { class: 'chips', style: 'padding:0 12px 8px' },
+        h('span', { class: 'chip active' }, '全部'), h('span', { class: 'chip' }, '未读'), h('span', { class: 'chip' }, '错误'), h('span', { class: 'chip' }, '置顶')),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section' }, h('div', { class: 'list-card' },
+          row({ lead: 'chat', n: '10 月花销表', d: '2 分钟前 · 本机', val: '运行中' }),
+          row({ lead: 'chat', n: '修复登录按钮重复提交', d: '昨天 · 本机', val: '已完成' }),
+          row({ lead: 'chat', n: '给周报加一页图表', d: '昨天 · 本机', val: '已完成' })
+        ))
+      ),
+      bottomNav('chat')
+    );
+  };
+
+  L.chat = function (s) {
+    const msgs = h('div', { class: 'msg-list' },
+      h('div', { class: 'bubble-user' }, '把这个月的花销做成表和图，按类别汇总。'),
+      h('div', { class: 'summary-row' }, icon('check', 's') + '已完成 · 3 次工具调用 · 1 条消息' + h('span', { class: 'chev' }, icon('chevD', 's'))),
+      h('div', { class: 'reply' }, '<p>做好了。10 月一共花了 <b>¥6,842</b>：</p><ul><li>房租 ¥3,200，占 46.8%</li><li>餐饮 ¥1,486，比 9 月多 12%</li><li>交通 ¥612，以通勤为主</li></ul>'),
+      h('div', { class: 'action-row' }, icon('copy', 's') + icon('moreH', 's') + h('span', { class: 'metric' }, '23 秒 · 4 步 · 3.4 万 tokens' + icon('chevR', 's'))),
+      h('div', { class: 'card' }, h('div', { class: 'card-head' }, icon('layers', 's') + '交付了 2 个文件'),
+        h('div', { class: 'file-row' }, h('div', { class: 'file-tile' }, icon('grid')), h('div', { class: 'file-meta' }, h('div', { class: 'n' }, '10月花销表.xlsx'), h('div', { class: 'd' }, '按类别汇总 · 3 个工作表'))))
+    );
+    const banner = s.view === 'offline' ? P.banner('off', '离线 · 历史可读，发送已暂停', '重连')
+      : s.view === 'error' ? P.banner('err', '这一轮失败了 · DSH-E-2011', '重试')
+        : s.view === 'connecting' ? P.banner('info', '正在连接本机引擎…', '取消') : '';
+    const body = (s.view === 'empty' || s.view === 'unconfigured' || s.view === 'permissionDenied')
+      ? P.statePane(s.view, { icon: 'chat', t: '还没有会话' }) : msgs;
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-go': 'sessions' }, icon('back', 's')), title: '10 月花销表', sub: '本机 · V4 Pro', dot: '', right: h('button', { class: 'circle-btn', 'data-go': 'diagnostics' }, icon('activity', 's')) }),
+      banner,
+      h('div', { class: 'scroll' }, body),
+      h('div', { class: 'input-dock' },
+        h('div', { class: 'input-pill' },
+          h('button', { class: 'plus' }, icon('plus')),
+          h('div', { class: 'ph' }, '给 DSH 发消息…'),
+          h('button', { class: 'send' }, icon('send', 's'))),
+        h('div', { style: 'display:flex;gap:8px;margin-top:6px' },
+          h('span', { class: 'chip' }, 'V4 Pro'), h('span', { class: 'chip' }, '上下文 53K/128K'))
+      ),
+      P.stateOverlay(s.view, { t: '删除这条回复？', b: '将删除本轮回复与工具记录。此操作不可恢复。' })
+    );
+  };
+
+  L.settings = function () {
+    return h('div', { class: 'pane' },
+      topbar('设置', ''),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:8px' }, h('div', { class: 'search-box', style: 'margin:0 0 10px' }, icon('search', 's') + '搜索设置')),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'palette', n: '外观', d: '界面风格：DSH Go / Material 3 / Liquid Glass', val: 'DSH Go', go: 'theme' })
+        ])),
+        P.sectionTitle('主机与安全'),
+        h('div', { class: 'section' }, listCard([
+          row({ lead: 'key', n: 'API Key 管理', val: '1 个已验证', go: 'models' }),
+          row({ lead: 'laptop', n: '远程 SSH', val: '2 台', go: 'remote' }),
+          row({ lead: 'cpu', n: '本机引擎', val: 'Alpine · 运行中', go: 'engine' }),
+          row({ lead: 'shield', n: '沙盒（DSH Linux 版移植）', val: '就绪', go: 'sandbox' }),
+          row({ lead: 'target', n: '诊断', val: '', go: 'diagnostics' })
+        ])),
+        P.sectionTitle('通用'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, listCard([
+          row({ lead: 'bell', n: '通知', val: '已开启' }),
+          row({ lead: 'globe', n: '语言与地区', val: '简体中文' }),
+          row({ lead: 'info', n: '关于', val: 'v0.1.1-ui-beta' })
+        ]))
+      ),
+      bottomNav('settings')
+    );
+  };
+
+  L.appearance = function (s) {
+    const skins = [['dshgo', 'DSH Go 形态'], ['m3', 'Material 3'], ['glass', 'Liquid Glass']];
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: '外观 · 界面风格', sub: '切换不重启、不中断会话', dot: '' }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'list-card' },
+          skins.map(function (sk) {
+            return h('div', { class: 'row', 'data-set-skin': sk[0] },
+              h('span', { class: 'lead' }, icon(sk[0] === 'dshgo' ? 'wave' : sk[0] === 'm3' ? 'grid' : 'spark', 's')),
+              h('div', { class: 'txt' }, h('div', { class: 'n' }, sk[1]), h('div', { class: 'd' }, sk[0] === 'dshgo' ? 'DSH Go 的信息架构与页面' : '原文档 08 的页面与结构')),
+              h('span', { class: 'val' }, s.skin === sk[0] ? '已使用' : ''),
+              s.skin === sk[0] ? h('i', { class: 'dot', style: 'margin-left:6px' }) : '');
+          }).join('')
+        )),
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('palette', 's') + '配色与明暗'),
+          P.kv('明暗', s.theme === 'dark' ? '深色' : '浅色'),
+          P.kv('配色', s.accent === 'wulan' ? '雾蓝' : s.accent),
+          h('div', { style: 'font-size:12px;color:var(--on-surface-variant);margin-top:6px' }, 'Material 3 支持动态取色；Liquid Glass 使用系统强调色。')
+        ))
+      )
+    );
+  };
+
+  L.engine = function () {
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: '本机引擎', sub: 'Linux 沙盒 · Alpine', dot: '' }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('cpu', 's') + '运行中' + h('span', { class: 'metric' }, '2 小时 14 分')),
+          P.kv('系统', 'Alpine Linux 3.21 · aarch64'),
+          P.kv('运行时', 'DSH 0.1.0-port · Node 22'),
+          P.kv('监听', '127.0.0.1:3080'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' }, h('button', { class: 'btn' }, '启动'), h('button', { class: 'btn' }, '停止'), h('button', { class: 'btn' }, '重启'))
+        )),
+        P.sectionTitle('安装与共享'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, listCard([
+          row({ lead: 'download', n: '安装运行环境', val: '约 220 MB' }),
+          row({ lead: 'folderOpen', n: '开放工作区共享（SAF）', right: P.sw(true) }),
+          row({ lead: 'save', n: '备份家目录', val: '需要维护模式' }),
+          row({ lead: 'refresh', n: '重置运行环境', val: '需确认', go: 'engine' })
+        ]))
+      )
+    );
+  };
+
+  L.apikeys = function () {
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: 'API Key 管理', sub: 'Keystore 加密存储', dot: '', right: h('button', { class: 'circle-btn' }, icon('plus', 's')) }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, listCard([
+          row({ lead: 'key', n: 'DeepSeek', d: '••••••••1a2b · 已验证', val: '默认' }),
+          row({ lead: 'key', n: 'OpenAI', d: '••••••••9f3c · 未验证', val: '' })
+        ])),
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' }, h('div', { style: 'font-size:13px;color:var(--on-surface-variant);line-height:1.6' }, 'Key 以 AES-256-GCM 存于 Android Keystore，应用配置只保存别名，导出与日志默认脱敏。')))
+      )
+    );
+  };
+
+  L.sandbox = function () {
+    return h('div', { class: 'pane' },
+      P.topbar({ left: h('button', { class: 'circle-btn', 'data-back': '1' }, icon('arrowL', 's')), title: '沙盒', sub: 'DSH Linux 版移植版', dot: '' }),
+      h('div', { class: 'scroll' },
+        h('div', { class: 'section', style: 'padding-top:12px' }, h('div', { class: 'card' },
+          h('div', { class: 'card-head' }, icon('shield', 's') + '就绪' + h('span', { style: 'margin-left:auto' }, P.sw(true))),
+          P.kv('移植版', 'DSH Linux 版 Android 移植版'),
+          P.kv('版本', '0.1.0-port'), P.kv('协议', '1.0.0'),
+          h('div', { class: 'btn-row', style: 'margin-top:10px' }, h('button', { class: 'btn' }, '重启'), h('button', { class: 'btn danger' }, '关闭沙盒'))
+        )),
+        P.sectionTitle('能力授权'),
+        h('div', { class: 'section', style: 'padding-bottom:20px' }, listCard([
+          row({ lead: 'lock', n: '读取会话', d: 'session.read', right: P.sw(true) }),
+          row({ lead: 'lock', n: '写入会话', d: 'session.write', right: P.sw(true) }),
+          row({ lead: 'lock', n: '调用模型', d: 'model.invoke', right: P.sw(true) }),
+          row({ lead: 'lock', n: '出站网络', d: 'net.outbound', right: P.sw(false) })
+        ]))
+      )
+    );
+  };
+
+  L.misc = function (s) {
+    const map = { plugins: ['插件市场', '搜索 · 已安装 · 可更新', 'plugin'], remote: ['远程 SSH', 'TOFU 主机指纹', 'laptop'], diagnostics: ['诊断', '启动时间线 · 日志导出', 'target'], share: ['分享与回放', '端到端加密', 'share'], states: ['全局状态样例', '11 类状态', 'info'] };
+    const m = map[s.page] || ['页面', '', 'info'];
+    return h('div', { class: 'pane' }, topbar(m[0], m[1], h('button', { class: 'circle-btn', 'data-back': '1', title: '返回' }, icon('arrowL', 's'))), h('div', { class: 'scroll' }, P.statePane(s.view === 'default' ? 'empty' : s.view, { icon: m[2], t: m[0], d: '旧版页面：' + m[1] })));
+  };
+
+  L.resolve = function (s) {
+    if (s.page === 'chat') return L.chat(s);
+    if (s.page === 'sessions' || s.page === 'features' || s.page === 'panel' || s.page === 'hosts' || s.page === 'agent' || s.page === 'web') return L.sessions(s);
+    if (s.page === 'settings' || s.page === 'interface' || s.page === 'about') return L.settings(s);
+    if (s.page === 'theme') return L.appearance(s);
+    if (s.page === 'engine' || s.page === 'linuxsandbox') return L.engine(s);
+    if (s.page === 'models') return L.apikeys(s);
+    if (s.page === 'sandbox') return L.sandbox(s);
+    return L.misc(s);
+  };
+})();
+
+</script>
+  <script>
+(function () {
+  const P = window.PROTO;
+  const h = P.h, icon = P.icon;
+  const s = P.state;
+
+  function panelControls() {
+    const groups = {};
+    P.PAGES.forEach(function (p) {
+      if (!groups[p.group]) groups[p.group] = [];
+      groups[p.group].push(p);
+    });
+    let out = '';
+    Object.keys(groups).forEach(function (g) {
+      out += '<div class="proto-group"><p class="proto-label">' + g + '</p><div class="proto-seg">';
+      groups[g].forEach(function (p) {
+        out += '<button data-set-page="' + p.id + '"' + (p.id === s.page ? ' class="active"' : '') + '>' + p.label + '</button>';
+      });
+      out += '</div></div>';
+    });
+    return out;
+  }
+
+  function viewControls() {
+    return P.VIEWS.map(function (v) {
+      return '<button data-set-view="' + v.id + '"' + (v.id === s.view ? ' class="active"' : '') + '>' + v.label + '</button>';
+    }).join('');
+  }
+
+  function phaseControls() {
+    const phases = [
+      { id: 'idle', label: '已完成' },
+      { id: 'generating', label: '生成中' },
+      { id: 'queue', label: '插话 / 排队' },
+      { id: 'approval', label: '授权卡' },
+      { id: 'question', label: '提问卡' },
+      { id: 'timeline', label: '时间线' }
+    ];
+    return phases.map(function (p) {
+      return '<button data-set-phase="' + p.id + '"' + (p.id === s.phase ? ' class="active"' : '') + '>' + p.label + '</button>';
+    }).join('');
+  }
+
+  function accentControls() {
+    return P.ACCENTS.map(function (a) {
+      return '<button data-set-accent="' + a.id + '" class="' + (a.id === s.accent ? 'active' : '') + '" style="background:' + a.color + '" title="' + a.name + '"></button>';
+    }).join('');
+  }
+
+  function buildPanel() {
+    return h('aside', { class: 'proto-panel' },
+      h('div', { class: 'proto-brand' },
+        h('div', { class: 'proto-logo' }, 'DS'),
+        h('div', null, h('h1', null, 'DSH 原型 · DSH Go 形态'))
+      ),
+      '<p class="proto-sub">v0.1.1-ui-beta · 网页原型（设计确认稿）<br />仅用于确认结构与视觉，不打包进最终 App；核心 UI 由 Compose 原生实现。网页版为宿主自写前端。</p>',
+      '<div class="proto-group"><p class="proto-label">皮肤</p><div class="proto-seg">' +
+        '<button data-set-skin="dshgo"' + (s.skin === 'dshgo' ? ' class="active"' : '') + '>DSH Go</button>' +
+        '<button data-set-skin="m3"' + (s.skin === 'm3' ? ' class="active"' : '') + '>Material 3</button>' +
+        '<button data-set-skin="glass"' + (s.skin === 'glass' ? ' class="active"' : '') + '>Liquid Glass</button>' +
+        '</div></div>' +
+      '<div class="proto-group"><p class="proto-label">明暗</p><div class="proto-seg">' +
+        '<button data-set-theme="light"' + (s.theme === 'light' ? ' class="active"' : '') + '>浅色</button>' +
+        '<button data-set-theme="dark"' + (s.theme === 'dark' ? ' class="active"' : '') + '>深色</button>' +
+        '<button data-set-theme="system">跟随系统</button></div></div>',
+      '<div class="proto-group"><p class="proto-label">配色</p><div class="proto-dots">' + accentControls() + '</div></div>',
+      '<div class="proto-group"><p class="proto-label">视口</p><div class="proto-seg">' +
+        '<button data-set-viewport="mobile"' + (s.viewport === 'mobile' ? ' class="active"' : '') + '>360×800</button>' +
+        '<button data-set-viewport="tablet"' + (s.viewport === 'tablet' ? ' class="active"' : '') + '>平板 1040×820</button>' +
+        '<button data-set-viewport="landscape"' + (s.viewport === 'landscape' ? ' class="active"' : '') + '>横屏 800×360</button>' +
+        '</div></div>',
+      '<div class="proto-group"><p class="proto-label">聊天阶段</p><div class="proto-seg">' + phaseControls() + '</div></div>',
+      '<div class="proto-group"><p class="proto-label">状态</p><div class="proto-seg">' + viewControls() + '</div></div>',
+      panelControls(),
+      '<p class="proto-note">截图模式：在地址后加 <code>?capture=1</code>，例如<br /><code>index.html?page=chat&theme=dark&accent=wulan&capture=1</code></p>'
+    );
+  }
+
+  function roots() {
+    return ['chat'];
+  }
+
+  function fallbackBack(page) {
+    const inSettings = ['interface', 'theme', 'engine', 'linuxsandbox', 'sandbox', 'remote', 'diagnostics', 'about', 'plugins', 'mcp', 'phonecontrol', 'schedules', 'pets'];
+    if (inSettings.indexOf(page) !== -1) return 'settings';
+    return 'chat';
+  }
+
+  function goBack() {
+    if (s.overlay) { s.overlay = ''; return; }
+    if (s.view !== 'default') { s.view = 'default'; return; }
+    if (s.stack.length > 0) {
+      s.page = s.stack.pop();
+      return;
+    }
+    s.page = fallbackBack(s.page);
+  }
+
+  function closeLayers() {
+    if (s.overlay) {
+      s.overlay = '';
+      return;
+    }
+    if (s.view !== 'default') {
+      s.view = 'default';
+      return;
+    }
+  }
+
+  function renderDevice() {
+    let main;
+    if (s.skin !== 'dshgo' && P.legacy) {
+      main = P.legacy.resolve(s);
+    } else {
+      const pageFn = P.pages[s.page] || P.pages.chat;
+      main = pageFn(s);
+    }
+    let extra = '';
+    if (s.viewport !== 'mobile' && (s.page === 'chat' || s.page === 'panel')) {
+      extra = P.sidebar();
+    }
+    const isDs = s.page === 'ds';
+    return h('div', { class: 'device', 'data-viewport': s.viewport },
+      (isDs ? '' : P.statusbar()) +
+      h('div', { class: 'app' }, extra + main)
+    );
+  }
+
+  function render() {
+    document.body.setAttribute('data-skin', s.skin);
+    document.body.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+    document.body.setAttribute('data-accent', s.accent);
+    document.body.setAttribute('data-capture', s.capture ? '1' : '0');
+    document.body.setAttribute('data-viewport', s.viewport);
+    const shell = document.getElementById('protoShell');
+    shell.innerHTML = buildPanel() + h('div', { class: 'proto-stage' }, renderDevice());
+    if (s.page === 'chat' && s.phase !== 'idle') {
+      const sc = shell.querySelector('.device .pane .scroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest('[data-set-page],[data-set-view],[data-set-theme],[data-set-accent],[data-set-viewport],[data-set-phase],[data-go],[data-tab],[data-overlay],[data-theme-btn],[data-accent],[data-set-skin],[data-close],[data-back]');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.setPage) { if (d.setPage !== s.page) { s.stack.push(s.page); } s.page = d.setPage; s.overlay = ''; s.view = 'default'; }
+    if (d.setView) { s.view = d.setView; }
+    if (d.setTheme) { s.theme = d.setTheme; }
+    if (d.setSkin) { s.skin = d.setSkin; }
+    if (d.themeBtn) { s.theme = d.themeBtn; }
+    if (d.setAccent) { s.accent = d.setAccent; }
+    if (d.accent) { s.accent = d.accent; }
+    if (d.setViewport) { s.viewport = d.setViewport; }
+    if (d.setPhase) { s.phase = d.setPhase; s.page = 'chat'; }
+    if (d.tab) { s.panelTab = d.tab; }
+    if (d.overlay) { s.overlay = s.overlay === d.overlay ? '' : d.overlay; }
+    if (d.go) {
+      if (d.go !== s.page) { s.stack.push(s.page); }
+      s.page = d.go; s.overlay = ''; s.view = 'default';
+    }
+    if (d.close) { closeLayers(); }
+    if (d.back) { goBack(); }
+    render();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      goBack();
+      render();
+    }
+  });
+
+  window.PROTO_RENDER = render;
+  render();
+})();
+
+</script>
+</body>
+</html>
