@@ -44,12 +44,18 @@ jobs:
         run: git clone --depth 1 https://github.com/ccch1mneyyy/dsh-go.git upstream
       - name: Inject engine-port
         run: python3 tools/inject_engine_port.py upstream
-      - name: Build arm64 debug APK
+      - name: Fetch pub packages
         working-directory: upstream/app
         run: |
           flutter config --no-analytics
           flutter pub get
-          flutter build apk --debug --target-platform android-arm64 --dart-define=DSH_REMOTE_ONLY=true
+      - name: Build arm64 debug APK
+        working-directory: upstream/app
+        timeout-minutes: 35
+        run: |
+          java -version
+          gradle --version || true
+          flutter build apk --debug --target-platform android-arm64 --dart-define=DSH_REMOTE_ONLY=true -v
       - uses: actions/upload-artifact@v4
         with:
           name: dsh-go-port-arm64-debug-apk
