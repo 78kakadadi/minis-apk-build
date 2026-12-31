@@ -1,7 +1,7 @@
 .gradle/
-build/
-*/build/
-**/build/
+/build/
+/*/build/
+/*/*/build/
 local.properties
 .push-tmp/
 .codebuddy/
