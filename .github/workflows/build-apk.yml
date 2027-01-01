@@ -42,8 +42,21 @@ jobs:
         run: bash tools/setup_android_sdk.sh
       - name: Clone upstream dsh-go
         run: git clone --depth 1 https://github.com/ccch1mneyyy/dsh-go.git upstream
-      - name: Inject engine-port
-        run: python3 tools/inject_engine_port.py upstream
+      - name: Stamp port version
+        working-directory: upstream/app
+        run: sed -i 's/^version: .*/version: 0.1.2-beta+1/' pubspec.yaml
+      - name: Build native DSH runtime (arm64)
+        working-directory: upstream
+        timeout-minutes: 50
+        run: runtime/build-runtime.sh arm64-v8a
+      - name: Install runtime assets and jniLibs
+        run: |
+          mkdir -p upstream/app/android/app/src/main/assets/runtime upstream/app/android/app/src/main/jniLibs/arm64-v8a
+          cp upstream/runtime/out/arm64-v8a/assets/runtime/manifest.json upstream/app/android/app/src/main/assets/runtime/
+          cp upstream/runtime/out/arm64-v8a/assets/runtime/*.tar.* upstream/app/android/app/src/main/assets/runtime/
+          cp upstream/runtime/out/arm64-v8a/assets/runtime/licenses/* upstream/app/android/app/src/main/assets/runtime/licenses/ 2>/dev/null || true
+          cp upstream/runtime/out/arm64-v8a/jniLibs/arm64-v8a/*.so upstream/app/android/app/src/main/jniLibs/arm64-v8a/
+          ls -la upstream/app/android/app/src/main/assets/runtime upstream/app/android/app/src/main/jniLibs/arm64-v8a
       - name: Fetch pub packages
         working-directory: upstream/app
         run: |
