@@ -24,7 +24,7 @@ install -d "$STAGE/DEBIAN" \
 
 # --- 代码 ---
 cp "$ROOT/minispro/"*.py "$STAGE/opt/minispro/minispro/"
-cp "$ROOT/minispro/web/"* "$STAGE/opt/minispro/minispro/web/"
+cp -r "$ROOT/minispro/web/." "$STAGE/opt/minispro/minispro/web/"
 
 # --- 启动器 ---
 cat > "$STAGE/opt/minispro/bin/minispro" <<'LAUNCH'
