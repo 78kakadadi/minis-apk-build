@@ -116,7 +116,7 @@ object PortEngine {{
     private fun create(app: Context): Pair<String, String> {{
         val token = UUID.randomUUID().toString().replace("-", "")
         val file = File(app.filesDir, FILE_NAME)
-        file.writeText("{{\"baseUrl\":\"$DEFAULT_BASE\",\"token\":\"$token\"}}")
+        file.writeText("{{\\\"baseUrl\\\":\\\"$DEFAULT_BASE\\\",\\\"token\\\":\\\"$token\\\"}}")
         return DEFAULT_BASE to token
     }}
 
@@ -248,13 +248,13 @@ def main() -> int:
                 }
                 "start" -> {
                     PortEngine.ensureStarted(appContext)
-                    main.post { sink?.success(mapOf("type" to "status", "status" to PortEngine.status(appContext))) }
+                    main.post { sink?.emit(mapOf("type" to "status", "status" to PortEngine.status(appContext))) }
                     result.success(null)
                     return
                 }
                 "stop" -> {
                     PortEngine.stop(appContext)
-                    main.post { sink?.success(mapOf("type" to "status", "status" to PortEngine.status(appContext))) }
+                    main.post { sink?.emit(mapOf("type" to "status", "status" to PortEngine.status(appContext))) }
                     result.success(null)
                     return
                 }
