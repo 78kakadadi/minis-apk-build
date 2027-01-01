@@ -2,8 +2,14 @@ package com.dsh.android.sandbox.host
 
 import com.dsh.android.sandbox.internal.SandboxProtocol
 import fi.iki.elonen.NanoHTTPD
+import fi.iki.elonen.NanoWSD
+import fi.iki.elonen.NanoWSD.WebSocket
+import fi.iki.elonen.NanoWSD.WebSocketFrame
+import fi.iki.elonen.NanoWSD.WebSocketFrame.CloseCode
+import java.io.IOException
 import java.io.ByteArrayInputStream
 import java.nio.charset.StandardCharsets
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
 class EngineWebHost(
@@ -13,8 +19,9 @@ class EngineWebHost(
     private val portName: String = SandboxProtocol.PORT_NAME,
     private val portVersion: String = SandboxProtocol.PORT_VERSION,
     private val protocolVersion: String = SandboxProtocol.PORT_PROTOCOL_VERSION
-) : NanoHTTPD("127.0.0.1", port) {
+) : NanoWSD("127.0.0.1", port) {
     private val startedAt = AtomicLong(0)
+    private val clientId: String = UUID.randomUUID().toString()
 
     override fun serve(session: IHTTPSession): Response {
         if (!authorized(session)) {
@@ -30,6 +37,8 @@ class EngineWebHost(
             else -> json(404, "{\"error\":\"unknown endpoint\",\"path\":\"" + session.uri + "\"}")
         }
     }
+
+    override fun openWebSocket(handshake: IHTTPSession): WebSocket = EngineMuxSocket(handshake)
 
     fun startHost(): Int {
         start(SOCKET_READ_TIMEOUT, true)
@@ -70,5 +79,62 @@ class EngineWebHost(
         )
         response.addHeader("Access-Control-Allow-Origin", "null")
         return response
+    }
+
+    private fun muxFrame(type: String, streamId: String, value: String): String =
+        "{\"type\":\"" + type + "\",\"streamId\":\"" + streamId + "\",\"value\":" + value + "}"
+
+    private fun muxError(streamId: String, code: String, message: String): String =
+        "{\"type\":\"error\",\"streamId\":\"" + streamId + "\",\"error\":{\"code\":\"" + code +
+            "\",\"message\":\"" + message + "\"}}"
+
+    private fun muxEnd(streamId: String): String =
+        "{\"type\":\"end\",\"streamId\":\"" + streamId + "\"}"
+
+    private fun readyValue(): String = "{\"type\":\"ready\",\"clientId\":\"" + clientId +
+        "\",\"host\":{\"home\":\"/data/data/io.github.ccch1mneyyy.dsh_app/files\"}}"
+
+    private inner class EngineMuxSocket(handshake: IHTTPSession) : WebSocket(handshake) {
+        override fun onOpen() {}
+
+        override fun onClose(code: CloseCode, reason: String, initiatedByRemote: Boolean) {}
+
+        override fun onMessage(frame: WebSocketFrame) {
+            if (frame.opCode != WebSocketFrame.OpCode.Text) return
+            val payload = frame.textPayload ?: return
+            val streamId = jsonField(payload, "streamId") ?: return
+            when (jsonField(payload, "type")) {
+                "open" -> {
+                    val endpoint = jsonField(payload, "endpoint") ?: ""
+                    if (endpoint == "\$events") {
+                        send(muxFrame("item", streamId, readyValue()))
+                    } else {
+                        send(muxError(streamId, "unsupported", "endpoint not available on the port engine: " + endpoint))
+                        send(muxEnd(streamId))
+                    }
+                }
+                "cancel", "end", "item" -> {}
+            }
+        }
+
+        override fun onPong(frame: WebSocketFrame) {}
+
+        override fun onException(error: IOException) {}
+
+        private fun jsonField(payload: String, field: String): String? {
+            val key = "\"" + field + "\""
+            val start = payload.indexOf(key)
+            if (start < 0) return null
+            var index = payload.indexOf(':', start + key.length) + 1
+            while (index < payload.length && payload[index].isWhitespace()) index++
+            if (index >= payload.length) return null
+            if (payload[index] == '"') {
+                val end = payload.indexOf('"', index + 1)
+                return if (end < 0) null else payload.substring(index + 1, end)
+            }
+            var end = index
+            while (end < payload.length && ",}]}".indexOf(payload[end]) < 0) end++
+            return payload.substring(index, end).trim()
+        }
     }
 }
