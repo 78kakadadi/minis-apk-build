@@ -264,6 +264,25 @@ def main() -> int:
         text = text.replace(hook_sig, hook, 1)
     plugin.write_text(text, encoding="utf-8")
 
+    api_key_page = destination / "app" / "lib" / "ui" / "onboarding" / "api_key_page.dart"
+    if api_key_page.exists():
+        text = api_key_page.read_text(encoding="utf-8")
+        old_skip = """  Future<void> _skip() async {
+    FocusScope.of(context).unfocus();
+    await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
+    widget.onDone?.call();
+  }"""
+        new_skip = """  Future<void> _skip() async {
+    FocusScope.of(context).unfocus();
+    widget.onDone?.call();
+    unawaited(ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true));
+  }"""
+        if old_skip in text:
+            text = text.replace(old_skip, new_skip, 1)
+            if "import 'dart:async';" not in text:
+                text = text.replace("import 'package:flutter/material.dart';", "import 'dart:async';\n\nimport 'package:flutter/material.dart';", 1)
+            api_key_page.write_text(text, encoding="utf-8")
+
     manifest = android_root / "app" / "src" / "main" / "AndroidManifest.xml"
     text = manifest.read_text(encoding="utf-8")
     if "EnginePortService" not in text:
