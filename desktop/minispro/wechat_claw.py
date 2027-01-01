@@ -108,6 +108,7 @@ class WechatClaw:
         self._error = ""
         self._connected = False
         self._typing_config: Dict[str, Dict[str, str]] = {}
+        self._workers: Dict[str, Dict[str, Any]] = {}  # sender -> {stop, thread}
 
     # ------------------------------------------------------------ 状态
 
@@ -354,18 +355,44 @@ class WechatClaw:
                         "电脑端还没配置可用模型，请先在 Minis Pro 电脑端选一个模型。")
             return
 
-        # 输入状态（尽力而为，失败不影响回复）
-        self._typing(base, token, sender, context_token, 1)
-        try:
-            res = self.app.chat_blocking(cid, text, model)
-        finally:
-            self._typing(base, token, sender, context_token, 2)
+        # 同一微信账号同时只跑一条生成；生成放后台线程，保证长轮询不被卡住
+        # （不然一条 30 秒的长回复会让整个账号的其它消息都排队）
+        with self._lock:
+            cur = self._workers.get(sender)
+            if cur and cur.get("thread") and cur["thread"].is_alive():
+                self._reply(base, token, sender, context_token,
+                            "上一条还在回复中，稍等一下；发 /stop 可以停止。")
+                return
+            ev = threading.Event()
+            th = threading.Thread(
+                target=self._run_chat, args=(base, token, sender, context_token, text, cid, model, ev),
+                name="wechat-chat", daemon=True,
+            )
+            self._workers[sender] = {"stop": ev, "thread": th}
+            th.start()
 
-        if res.get("error"):
-            self._reply(base, token, sender, context_token, "出错了：%s" % res["error"])
-        else:
-            out = (res.get("text") or "").strip() or "（空回复）"
-            self._reply(base, token, sender, context_token, out)
+    def _run_chat(self, base: str, token: str, sender: str, ctx: str,
+                  text: str, cid: str, model: Dict[str, Any], stop: threading.Event) -> None:
+        self._typing(base, token, sender, ctx, 1)
+        try:
+            try:
+                res = self.app.chat_blocking(cid, text, model, stop=stop)
+            finally:
+                self._typing(base, token, sender, ctx, 2)
+            if stop.is_set():
+                self._reply(base, token, sender, ctx, "已停止生成。")
+            elif res.get("error"):
+                self._reply(base, token, sender, ctx, "出错了：%s" % res["error"])
+            else:
+                out = (res.get("text") or "").strip() or "（空回复）"
+                self._reply(base, token, sender, ctx, out)
+        except Exception as exc:
+            self._reply(base, token, sender, ctx, "出错了：%s" % exc)
+        finally:
+            with self._lock:
+                w = self._workers.get(sender)
+                if w and w.get("stop") is stop:
+                    self._workers.pop(sender, None)
 
     # ------------------------------------------------------------ 指令
 
@@ -396,14 +423,20 @@ class WechatClaw:
                 "/new [标题] 新建会话并切换过去\n"
                 "/sessions 列出最近会话（带编号）\n"
                 "/use <编号|标题关键字|id前缀> 切换到指定会话\n"
-                "/rename <新标题> 重命名当前会话\n"
+                "/rename <新标题> 重命名当前会话（别称 /title）\n"
+                "/fork [标题] 复制当前会话并切换过去\n"
                 "/history [条数] 查看当前会话最近消息（默认 6 条）\n"
+                "/export [条数] 导出当前会话全文（默认 30 条）\n"
+                "/undo [轮数] 撤回最近几轮对话（默认 1 轮）\n"
+                "/search <关键字> 搜索全部会话\n"
                 "/delete 删除当前会话（回到默认会话）\n"
-                "/reset 清空当前会话上下文（保留会话）\n"
+                "/reset 清空当前会话上下文（保留会话，别称 /clear）\n"
                 "【模型】\n"
                 "/model 列出可用模型\n"
                 "/model <模型名> 切换模型（按微信账号记忆）\n"
+                "/provider [名字] 查看供应商及其模型\n"
                 "/status 当前模型 + 当前会话\n"
+                "/stop 停止正在生成的回复\n"
                 "【其它】\n"
                 "/whoami 查看我的微信用户 ID\n"
                 "/help 本帮助"
@@ -463,7 +496,7 @@ class WechatClaw:
                 return
             self._set_cid(sender, target["id"])
             say("已切换到会话「%s」，之后的对话都进这里。" % (target.get("title") or target["id"]))
-        elif cmd == "/rename":
+        elif cmd in ("/rename", "/title"):
             if not arg:
                 say("用法：/rename 新标题")
                 return
@@ -493,6 +526,124 @@ class WechatClaw:
                     body = body[:200] + "…"
                 lines.append("%s：%s" % (who, body))
             say("「%s」最近 %d 条：\n%s" % (conv.get("title") or "会话", len(msgs), "\n".join(lines)))
+        elif cmd in ("/undo", "/u"):
+            if conv is None or not (conv.get("messages") or []):
+                say("当前会话是空的，没有可撤回的内容。")
+                return
+            try:
+                rounds = max(1, min(10, int(arg))) if arg else 1
+            except ValueError:
+                rounds = 1
+            msgs = list(conv.get("messages") or [])
+            cut = min(len(msgs), rounds * 2)
+            removed = msgs[-cut:]
+            conv["messages"] = msgs[:-cut]
+            store.upsert_conversation(conv)
+            say("已撤回最近 %d 条消息（%d 轮）。" % (cut, rounds))
+        elif cmd == "/fork":
+            if conv is None:
+                say("当前没有会话可复制。")
+                return
+            nid = "wx_" + sender + "_" + secrets.token_hex(3)
+            title = arg or ((conv.get("title") or "会话") + "（副本）")
+            store.upsert_conversation({
+                "id": nid,
+                "title": title[:60],
+                "messages": [dict(m) for m in (conv.get("messages") or [])],
+                "source": conv.get("source") or "wechat",
+            })
+            self._set_cid(sender, nid)
+            say("已复制为「%s」并切换过去（%d 条消息）。" % (title[:60], len(conv.get("messages") or [])))
+        elif cmd == "/export":
+            if conv is None or not (conv.get("messages") or []):
+                say("当前会话还没有消息可导出。")
+                return
+            try:
+                n = max(1, min(60, int(arg))) if arg else 30
+            except ValueError:
+                n = 30
+            msgs = (conv.get("messages") or [])[-n:]
+            lines = ["# %s（%d 条）" % (conv.get("title") or "会话", len(msgs))]
+            for m in msgs:
+                who = "你" if m.get("role") == "user" else "AI"
+                body = (m.get("text") or "").strip()
+                if len(body) > 600:
+                    body = body[:600] + "…"
+                lines.append("%s：%s" % (who, body))
+            say("\n".join(lines))
+        elif cmd == "/search":
+            if not arg:
+                say("用法：/search 关键字（搜会话标题和消息内容）")
+                return
+            low = arg.lower()
+            hits = []
+            for c in store.list_conversations():
+                title_hit = low in (c.get("title") or "").lower()
+                snippet = ""
+                for m in reversed(c.get("messages") or []):
+                    t = (m.get("text") or "")
+                    if low in t.lower():
+                        i = t.lower().find(low)
+                        snippet = t[max(0, i - 30): i + 60].replace("\n", " ")
+                        break
+                if title_hit or snippet:
+                    hits.append((c, snippet))
+                if len(hits) >= 8:
+                    break
+            if not hits:
+                say("没搜到包含「%s」的会话。" % arg)
+                return
+            with self._lock:
+                a = _read()
+                ul = a.get("userLists") or {}
+                ul[sender] = [c.get("id") for c, _ in hits]
+                a["userLists"] = ul
+                _write(a)
+            lines = []
+            for i, (c, snip) in enumerate(hits, 1):
+                cur = " ← 当前" if c.get("id") == cid else ""
+                s2 = ("\n   「%s…」" % snip[:60]) if snip else ""
+                lines.append("%d. %s%s%s" % (i, c.get("title") or "未命名", cur, s2))
+            say("搜索到 %d 个会话（/use 编号 切换）：\n%s" % (len(hits), "\n".join(lines)))
+        elif cmd == "/stop":
+            with self._lock:
+                w = self._workers.get(sender)
+            if w and w.get("thread") and w["thread"].is_alive():
+                w["stop"].set()
+                say("已请求停止生成，稍等片刻。")
+            else:
+                say("当前没有正在生成的回复。")
+        elif cmd == "/provider":
+            models = self.app.models()
+            groups: Dict[str, List[str]] = {}
+            for m in models:
+                if m.get("source") == "provider":
+                    pid = m.get("providerId") or "?"
+                    pname = next((p.get("name") for p in store.list_providers() if p.get("id") == pid), None) or pid
+                    groups.setdefault(pname, []).append(m.get("id") or "")
+                else:
+                    groups.setdefault("OpenCode", []).append(m.get("id") or "")
+            if not groups:
+                say("还没有可用的供应商/模型。")
+                return
+            if not arg:
+                lines = []
+                for name, ids in groups.items():
+                    lines.append("· %s（%d 个模型）" % (name, len(ids)))
+                say("供应商列表（/provider 名字 看模型）：\n" + "\n".join(lines))
+                return
+            low = arg.lower()
+            hit = None
+            for name in groups:
+                if name.lower() == low or low in name.lower():
+                    hit = name
+                    break
+            if hit is None:
+                say("没找到供应商「%s」，发 /provider 查看列表" % arg)
+                return
+            ids = groups[hit][:30]
+            say("供应商「%s」的模型（/model 模型名 切换）：\n%s"
+                % (hit, "\n".join("· " + i for i in ids)))
         elif cmd in ("/delete", "/del"):
             if conv is None:
                 say("当前没有可删除的会话。")
@@ -500,7 +651,7 @@ class WechatClaw:
             store.delete_conversation(cid)
             self._set_cid(sender, "wx_" + sender)
             say("已删除会话「%s」，已切回默认会话。" % (conv.get("title") or cid))
-        elif cmd == "/reset":
+        elif cmd in ("/reset", "/clear"):
             target_cid = cid
             title = (conv.get("title") if conv else None) or ("微信 · " + sender[-8:])
             store.upsert_conversation({

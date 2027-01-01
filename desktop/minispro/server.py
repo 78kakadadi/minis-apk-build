@@ -25,7 +25,7 @@ from . import config, providers, remote, store, wechat_claw
 from .opencode import Opencode
 
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 
 
 class Hub:
@@ -263,13 +263,18 @@ class App:
         return data
 
 
-    def chat_blocking(self, cid: str, text: str, model: Dict[str, Any]) -> Dict[str, Any]:
-        """同步聊天：给微信 ClawBot 通道用。复用本机聊天后端，返回完整结果。"""
+    def chat_blocking(
+        self, cid: str, text: str, model: Dict[str, Any], stop=None
+    ) -> Dict[str, Any]:
+        """同步聊天：给微信 ClawBot 通道用。复用本机聊天后端，返回完整结果。
+
+        stop 可传入外部事件，微信 /stop 指令就是通过它中断生成。
+        """
         conv = store.get_conversation(cid)
         if conv is None:
             conv = store.upsert_conversation({"id": cid, "title": "新对话", "messages": []})
         store.append_message(cid, {"role": "user", "text": text, "model": model})
-        stop = threading.Event()
+        stop = stop if stop is not None else threading.Event()
         mid = store.new_id("m")
         chunks: List[str] = []
         reason: List[str] = []
