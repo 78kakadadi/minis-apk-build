@@ -47,6 +47,7 @@ jobs:
         run: |
           sed -i 's/^version: .*/version: 0.1.2-beta+1/' app/pubspec.yaml
           sed -i 's/id("com.android.application") version "9.1.0"/id("com.android.application") version "9.1.1"/' app/android/settings.gradle.kts
+          python3 ../tools/patch_v1_signing.py app/android/app/build.gradle.kts
       - name: Build native DSH runtime (arm64)
         working-directory: upstream
         timeout-minutes: 50
