@@ -55,7 +55,7 @@ jobs:
         run: |
           java -version
           gradle --version || true
-          flutter build apk --debug --target-platform android-arm64 --dart-define=DSH_REMOTE_ONLY=true -v
+          flutter build apk --debug --target-platform android-arm64 -v
       - uses: actions/upload-artifact@v4
         with:
           name: dsh-go-port-arm64-debug-apk

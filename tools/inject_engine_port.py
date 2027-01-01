@@ -25,7 +25,7 @@ class EnginePortService : Service() {{
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {{
         startForegroundNotification()
         if (host == null) {{
-            token = UUID.randomUUID().toString().replace("-", "")
+            token = PortEngine.token(applicationContext) ?: UUID.randomUUID().toString().replace("-", "")
             val engine = EngineWebHost(port = 3080, token = token)
             engine.startHost()
             host = engine
@@ -57,6 +57,92 @@ class EnginePortService : Service() {{
     companion object {{
         private const val CHANNEL = "engine_port"
         private const val NOTIFICATION_ID = 3080
+    }}
+}}
+'''
+
+
+PORT_ENGINE_TEMPLATE = '''package {pkg}
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import org.json.JSONObject
+import java.io.File
+import java.util.UUID
+
+object PortEngine {{
+    const val ENABLED: Boolean = true
+    private const val FILE_NAME = "engine-port.json"
+    private const val DEFAULT_BASE = "http://127.0.0.1:3080"
+
+    @Volatile
+    private var running: Boolean = false
+
+    @Synchronized
+    fun ensureStarted(app: Context): String {{
+        val info = info(app) ?: create(app)
+        running = true
+        val intent = Intent(app, EnginePortService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+            app.startForegroundService(intent)
+        }} else {{
+            app.startService(intent)
+        }}
+        return info.second
+    }}
+
+    @Synchronized
+    fun stop(app: Context) {{
+        running = false
+        app.stopService(Intent(app, EnginePortService::class.java))
+    }}
+
+    fun token(app: Context): String? = info(app)?.second
+
+    fun info(app: Context): Pair<String, String>? {{
+        return try {{
+            val file = File(app.filesDir, FILE_NAME)
+            if (!file.exists()) return null
+            val json = JSONObject(file.readText())
+            val base = json.optString("baseUrl", DEFAULT_BASE)
+            val token = json.optString("token", "")
+            if (token.isEmpty()) null else base to token
+        }} catch (error: Exception) {{
+            null
+        }}
+    }}
+
+    private fun create(app: Context): Pair<String, String> {{
+        val token = UUID.randomUUID().toString().replace("-", "")
+        val file = File(app.filesDir, FILE_NAME)
+        file.writeText("{{\"baseUrl\":\"$DEFAULT_BASE\",\"token\":\"$token\"}}")
+        return DEFAULT_BASE to token
+    }}
+
+    fun status(app: Context): Map<String, Any?> {{
+        val info = info(app)
+        return mapOf(
+            "phase" to if (running) "running" else "installed",
+            "remoteOnly" to false,
+            "abi" to Build.SUPPORTED_ABIS.firstOrNull(),
+            "bundledVersion" to "0.1.0-port",
+            "installedVersion" to "0.1.0-port",
+            "dshVersion" to "0.1.0-port",
+            "nodeVersion" to "22",
+            "baseUrl" to (info?.first ?: DEFAULT_BASE),
+            "token" to info?.second,
+            "managedSkillGeneration" to 1,
+            "mode" to "normal",
+            "safeState" to "off",
+            "strikes" to 0,
+            "autoSafe" to true,
+            "networkBlocked" to false,
+            "directEngineEnabled" to false,
+            "directEngineAvailable" to false,
+            "tawcEngineEnabled" to false,
+            "tawcEngineAvailable" to false
+        )
     }}
 }}
 '''
@@ -124,6 +210,59 @@ def main() -> int:
         return 1
     service_file = runtime_dir / "EnginePortService.kt"
     service_file.write_text(SERVICE_TEMPLATE.format(pkg=package_name), encoding="utf-8")
+
+    runtime_dir.joinpath("PortEngine.kt").write_text(
+        PORT_ENGINE_TEMPLATE.format(pkg=package_name), encoding="utf-8"
+    )
+
+    controller = runtime_dir / "RuntimeController.kt"
+    text = controller.read_text(encoding="utf-8")
+    probe_line = "if (BuildConfig.DSH_REMOTE_ONLY) return@execute"
+    if probe_line in text and "PortEngine.ENABLED" not in text:
+        text = text.replace(probe_line, "if (BuildConfig.DSH_REMOTE_ONLY || PortEngine.ENABLED) return@execute")
+    maint_line = "if (!BuildConfig.DSH_REMOTE_ONLY && safShare.state.rootMaintenanceEnabled) {"
+    if maint_line in text:
+        text = text.replace(
+            maint_line,
+            "if (!BuildConfig.DSH_REMOTE_ONLY && !PortEngine.ENABLED && safShare.state.rootMaintenanceEnabled) {",
+        )
+    snapshot_sig = "    internal fun statusSnapshot(): Map<String, Any?> {"
+    if snapshot_sig in text and "PortEngine.status(app)" not in text:
+        text = text.replace(
+            snapshot_sig,
+            snapshot_sig + "\n        if (PortEngine.ENABLED) return PortEngine.status(app)",
+            1,
+        )
+    controller.write_text(text, encoding="utf-8")
+
+    plugin = runtime_dir / "RuntimePlugin.kt"
+    text = plugin.read_text(encoding="utf-8")
+    hook_sig = "    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {"
+    hook = """    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (PortEngine.ENABLED) {
+            when (call.method) {
+                "getStatus" -> {
+                    PortEngine.ensureStarted(appContext)
+                    result.success(PortEngine.status(appContext))
+                    return
+                }
+                "start" -> {
+                    PortEngine.ensureStarted(appContext)
+                    main.post { sink?.success(mapOf("type" to "status", "status" to PortEngine.status(appContext))) }
+                    result.success(null)
+                    return
+                }
+                "stop" -> {
+                    PortEngine.stop(appContext)
+                    main.post { sink?.success(mapOf("type" to "status", "status" to PortEngine.status(appContext))) }
+                    result.success(null)
+                    return
+                }
+            }
+        }"""
+    if hook_sig in text and "PortEngine.ENABLED" not in text:
+        text = text.replace(hook_sig, hook, 1)
+    plugin.write_text(text, encoding="utf-8")
 
     manifest = android_root / "app" / "src" / "main" / "AndroidManifest.xml"
     text = manifest.read_text(encoding="utf-8")
