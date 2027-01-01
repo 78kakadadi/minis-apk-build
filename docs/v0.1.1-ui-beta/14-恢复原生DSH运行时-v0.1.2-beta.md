@@ -33,3 +33,15 @@
 ## 版本
 
 - v0.1.2-beta：恢复原生内核 + 原版网页 UI + tawcroot 秒启动
+
+## 签名（v1+v2+v3）
+
+- AGP 对 minSdk 24+ 默认只签 v2/v3，部分国产 ROM 安装器会报"安装包不含证书"
+- tools/patch_v1_signing.py 给 debug/low-level signingConfig 补 enableV1Signing = true（与上游 release 签名的做法一致，见上游 build.gradle.kts 注释）
+- 验证：jarsigner -verify → jar verified（v1）；apksigner verify → v2/v3 true
+- ⚠️ 不要用外部工具重签/重打包：重签会改动 zip 内容，trigger app 内 rootfs 的 SHA-256 校验失败（"内置运行环境未通过 SHA 256 校验"）
+
+## 当前 Release 资产
+
+- dsh-go-port-v0.1.2-beta-arm64-debug.apk，392047626 字节
+- sha256 34e31d2589e3456e8666c006dd91299a7d2676b9213839139925983832603ba4
