@@ -251,3 +251,6 @@ button { cursor: pointer; }
   .composer { padding: 10px 12px 14px; }
   .model-select { max-width: 112px; font-size: 12px; }
 }
+
+.qr-box { display:flex; justify-content:center; padding:8px 0; }
+.qr-box svg { background:#fff; border-radius:12px; padding:6px; width:220px; height:220px; }

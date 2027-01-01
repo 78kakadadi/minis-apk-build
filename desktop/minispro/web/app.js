@@ -480,6 +480,7 @@
     const oc = s.opencode || {};
     $("#oc-state").textContent = oc.ready ? "运行中" : (oc.error || "未启动");
     $("#oc-path").textContent = oc.binary || "未找到";
+    refreshWechat();
   }
 
   function renderProviders() {
@@ -657,6 +658,132 @@
     $("#scrim").classList.remove("hidden");
   }
 
+
+  // ------------------------------------------------------------ 微信 ClawBot
+
+  const WX = { status: null, qrcode: "", url: "", verify: "", looping: false, gen: 0 };
+
+  async function refreshWechat() {
+    try {
+      WX.status = await api("/api/wechat/status");
+      renderWechat();
+    } catch (e) { /* 未登录时静默 */ }
+  }
+
+  function renderWechat() {
+    const st = WX.status;
+    if (!st) return;
+    $("#wx-state").textContent = st.connected ? "已连接微信" :
+      (st.loggedIn ? (st.enabled ? "已登录，等待连接" : "已登录（未启用）") : "未登录");
+    const botRow = $("#wx-bot-row");
+    if (st.botId || st.userId) {
+      botRow.style.display = "";
+      $("#wx-bot").textContent = (st.botId || "") + (st.userId ? " · " + st.userId : "");
+    } else {
+      botRow.style.display = "none";
+    }
+    $("#btn-wx-toggle").textContent = st.enabled ? "关闭通道" : "开启通道";
+    $("#btn-wx-login").textContent = st.loggedIn ? "重新扫码登录" : "扫码登录微信";
+  }
+
+  function closeWxSheet() {
+    WX.gen++;
+    WX.looping = false;
+    closeSheets();
+  }
+
+  async function wxStartLogin() {
+    openSheet("#sheet-wxqr");
+    $("#wx-qr-box").innerHTML = "";
+    $("#wx-qr-status").textContent = "正在获取二维码…";
+    $("#wx-verify-row").style.display = "none";
+    WX.verify = "";
+    WX.gen++;
+    const gen = WX.gen;
+    try {
+      const r = await api("/api/wechat/login/start", { method: "POST", body: "{}" });
+      if (gen !== WX.gen) return;
+      WX.qrcode = r.qrcode;
+      WX.url = r.url;
+      $("#wx-qr-link").textContent = r.url || "";
+      const qr = qrcode(0, "M");
+      qr.addData(r.url);
+      qr.make();
+      $("#wx-qr-box").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+      $("#wx-qr-status").textContent = "请用微信扫码";
+      WX.looping = true;
+      wxPoll(gen);
+    } catch (e) {
+      $("#wx-qr-status").textContent = "获取二维码失败：" + e.message;
+    }
+  }
+
+  async function wxPoll(gen) {
+    while (WX.looping && gen === WX.gen) {
+      let r;
+      try {
+        r = await api("/api/wechat/login/poll", {
+          method: "POST",
+          body: JSON.stringify({ qrcode: WX.qrcode, verifyCode: WX.verify }),
+        });
+      } catch (e) {
+        $("#wx-qr-status").textContent = "轮询出错：" + e.message + "（重试中）";
+        await new Promise((res) => setTimeout(res, 2000));
+        continue;
+      }
+      if (gen !== WX.gen) return;
+      const st = r.status;
+      if (st === "confirmed") {
+        WX.looping = false;
+        $("#wx-qr-status").textContent = r.message || "已连接";
+        toast("微信 ClawBot 已连接");
+        setTimeout(() => { closeWxSheet(); refreshWechat(); }, 600);
+        return;
+      }
+      if (st === "scaned") {
+        $("#wx-qr-status").textContent = "已扫码，请在手机微信里确认授权…";
+        $("#wx-verify-row").style.display = "none";
+      } else if (st === "need_verifycode") {
+        $("#wx-qr-status").textContent = "需要输入手机微信上显示的数字";
+        $("#wx-verify-row").style.display = "";
+      } else if (st === "expired") {
+        $("#wx-qr-status").textContent = "二维码已过期，正在刷新…";
+        wxStartLogin();
+        return;
+      } else if (st === "verify_code_blocked") {
+        $("#wx-qr-status").textContent = "多次输错，请稍后重新扫码";
+        WX.looping = false;
+        return;
+      } else if (!r.ok) {
+        $("#wx-qr-status").textContent = r.message || "登录失败";
+        WX.looping = false;
+        return;
+      } else {
+        if ($("#wx-qr-status").textContent === "请用微信扫码") { /* 保持 */ }
+      }
+    }
+  }
+
+  function bindWechat() {
+    $("#btn-wx-login").onclick = wxStartLogin;
+    $("#btn-wx-toggle").onclick = async () => {
+      const st = WX.status || {};
+      const data = await api("/api/wechat/enable", {
+        method: "POST", body: JSON.stringify({ enabled: !st.enabled }),
+      });
+      WX.status = data;
+      renderWechat();
+      toast(data.enabled ? "微信通道已开启" : "微信通道已关闭");
+    };
+    $("#btn-wx-verify").onclick = () => {
+      const v = $("#wx-verify").value.trim();
+      if (!v) { toast("请输入数字"); return; }
+      WX.verify = v;
+      $("#wx-verify-row").style.display = "none";
+      $("#wx-qr-status").textContent = "验证中…";
+    };
+  }
+
   function closeSheets() {
     document.querySelectorAll(".sheet").forEach((s) => s.classList.add("hidden"));
     $("#scrim").classList.add("hidden");
@@ -698,6 +825,8 @@
       };
     });
 
+    bindWechat();
+    refreshWechat();
     $("#btn-provider-add").onclick = async () => {
       const name = prompt("供应商名称（例如 中转站 A）");
       if (!name) return;

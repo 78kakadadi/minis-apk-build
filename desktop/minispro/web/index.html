@@ -86,6 +86,16 @@
       <p class="hint">手机端连上来时会自动同步；这里的改动也会回写手机端。</p>
     </div>
     <div class="field">
+      <label>微信 ClawBot 通道</label>
+      <div class="kv"><span>状态</span><b id="wx-state">—</b></div>
+      <div class="kv" id="wx-bot-row" style="display:none"><span>机器人</span><b id="wx-bot" class="mono small">—</b></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btn-wx-login" class="primary">扫码登录微信</button>
+        <button id="btn-wx-toggle" class="ghost">开启</button>
+      </div>
+      <p class="hint">微信官方 ClawBot 通道（腾讯 iLink）：扫码授权后，微信里直接和这台 Minis Pro 说话。仅私聊，默认关闭。</p>
+    </div>
+    <div class="field">
       <label>OpenCode</label>
       <div class="kv"><span>状态</span><b id="oc-state">—</b></div>
       <div class="kv"><span>路径</span><b id="oc-path" class="mono">—</b></div>
@@ -118,7 +128,23 @@
   </div>
 </div>
 
+<!-- 微信扫码 -->
+<div id="sheet-wxqr" class="sheet hidden">
+  <div class="sheet-head"><span>微信 ClawBot 扫码登录</span><button class="icon-btn" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div id="wx-qr-box" class="qr-box"></div>
+    <div id="wx-qr-status" style="text-align:center;margin:10px 0">正在获取二维码…</div>
+    <div id="wx-verify-row" class="field" style="display:none">
+      <label>微信内显示的数字</label>
+      <input id="wx-verify" type="text" placeholder="输入数字后点提交">
+      <button id="btn-wx-verify" class="primary wide">提交</button>
+    </div>
+    <p class="hint">用手机微信「扫一扫」扫描二维码，并在手机微信里确认授权。二维码链接：<span id="wx-qr-link" class="mono small"></span></p>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
+<script src="/vendor/qrcode.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

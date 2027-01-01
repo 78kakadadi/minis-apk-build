@@ -21,11 +21,11 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import config, providers, remote, store
+from . import config, providers, remote, store, wechat_claw
 from .opencode import Opencode
 
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 
 
 class Hub:
@@ -67,6 +67,8 @@ class App:
         # 实际监听端口（--port 0 时由内核分配），state 要报真实值而不是配置里的默认值
         self.port = 0
         threading.Thread(target=self._monitor_hosts, daemon=True).start()
+        # 微信 ClawBot 通道（默认关闭；启用后随服务启动自动长轮询）
+        self.wechat = wechat_claw.WechatClaw(self)
 
     # ---------------------------------------------------------------- 工具
 
@@ -190,7 +192,13 @@ class App:
         return {"conversationId": cid, "userMessage": user, "assistantMessage": assistant}
 
     def _chat_local(
-        self, text: str, model: Dict[str, Any], cid: str, mid: str, stop: threading.Event
+        self,
+        text: str,
+        model: Dict[str, Any],
+        cid: str,
+        mid: str,
+        stop: threading.Event,
+        on_delta_in=None,
     ) -> Dict[str, Any]:
         mid_model = model.get("id") or self.cfg.get("lastModel") or ""
         provider_id = model.get("providerId") or "opencode"
@@ -202,6 +210,8 @@ class App:
                 "delta",
                 {"conversationId": cid, "messageId": mid, "kind": kind, "text": chunk},
             )
+            if on_delta_in is not None:
+                on_delta_in(kind, chunk)
 
         # 自定义供应商：直接转发 OpenAI 兼容接口，不必拉起 opencode
         if model.get("source") == "provider":
@@ -251,6 +261,35 @@ class App:
                 {"conversationId": cid, "messageId": mid, "kind": "text", "text": data["text"]},
             )
         return data
+
+
+    def chat_blocking(self, cid: str, text: str, model: Dict[str, Any]) -> Dict[str, Any]:
+        """同步聊天：给微信 ClawBot 通道用。复用本机聊天后端，返回完整结果。"""
+        conv = store.get_conversation(cid)
+        if conv is None:
+            conv = store.upsert_conversation({"id": cid, "title": "新对话", "messages": []})
+        store.append_message(cid, {"role": "user", "text": text, "model": model})
+        stop = threading.Event()
+        mid = store.new_id("m")
+        chunks: List[str] = []
+        reason: List[str] = []
+
+        def on_delta(kind: str, chunk: str) -> None:
+            (reason if kind == "reasoning" else chunks).append(chunk)
+
+        result = self._chat_local(text, model, cid, mid, stop, on_delta)
+        if result.get("text") is None:
+            result["text"] = "".join(chunks)
+        store.append_message(
+            cid,
+            {
+                "role": "assistant",
+                "text": result.get("text") or "",
+                "reasoning": result.get("reasoning") or "".join(reason),
+                "model": model,
+            },
+        )
+        return result
 
 
 def _history(cid: str, limit: int = 20) -> List[Dict[str, str]]:
@@ -507,7 +546,38 @@ class Handler(BaseHTTPRequestHandler):
             self._sync(method, parts)
             return
 
+        if head == "wechat":
+            self._wechat(method, parts)
+            return
+
         self._json(404, {"ok": False, "error": "没有这个接口：%s" % path})
+
+    # ---------------------------------------------------------- 微信 ClawBot
+
+    def _wechat(self, method: str, parts: List[str]) -> None:
+        sub = parts[2] if len(parts) > 2 else ""
+        w = self.app.wechat
+        try:
+            if sub == "status" and method == "GET":
+                self._json(200, w.status())
+                return
+            if sub == "login" and len(parts) > 3 and parts[3] == "start" and method == "POST":
+                self._json(200, w.login_start())
+                return
+            if sub == "login" and len(parts) > 3 and parts[3] == "poll" and method == "POST":
+                body = self._body()
+                self._json(200, w.login_poll(body.get("qrcode") or "", body.get("verifyCode") or ""))
+                return
+            if sub == "enable" and method == "POST":
+                body = self._body()
+                self._json(200, w.set_enabled(bool(body.get("enabled"))))
+                return
+            if sub == "logout" and method == "POST":
+                self._json(200, w.logout())
+                return
+            self._json(404, {"ok": False, "error": "没有这个接口：/api/wechat/%s" % sub})
+        except Exception as exc:
+            self._json(500, {"ok": False, "error": str(exc)})
 
     # ---------------------------------------------------------- 对话
 
@@ -723,4 +793,9 @@ def serve(port: int = 0, bind: str = "") -> ThreadingHTTPServer:
     httpd = ThreadingHTTPServer((host, p), Handler)
     httpd.daemon_threads = True
     app.port = httpd.server_address[1]
+    # 启用了微信 ClawBot 通道则随服务恢复长轮询
+    try:
+        app.wechat.ensure_started()
+    except Exception:
+        pass
     return httpd

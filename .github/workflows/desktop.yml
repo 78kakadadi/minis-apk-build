@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSION: "1.1.1"
+  VERSION: "1.2.0"
 
 jobs:
   build:
@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           python3 -m compileall -q desktop/minispro
           cd desktop
-          python3 -c "import minispro.server, minispro.opencode, minispro.providers, minispro.remote, minispro.store; print('imports ok')"
+          python3 -c "import minispro.server, minispro.opencode, minispro.providers, minispro.remote, minispro.store, minispro.wechat_claw; print('imports ok')"
           python3 - <<'EOF'
           # 没有 opencode 时也要能起来：这是无头服务器最常见的状态
           import json, os, subprocess, sys, time, urllib.request
