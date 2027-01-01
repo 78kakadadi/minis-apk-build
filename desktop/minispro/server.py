@@ -25,7 +25,7 @@ from . import config, providers, remote, store, wechat_claw
 from .opencode import Opencode
 
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 
 class Hub:

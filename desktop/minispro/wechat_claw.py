@@ -339,7 +339,7 @@ class WechatClaw:
             self._command(base, token, sender, context_token, t, acct)
             return
 
-        cid = "wx_" + sender
+        cid = self._cid_for(sender, acct)
         conv = store.get_conversation(cid)
         if conv is None:
             store.upsert_conversation({
@@ -369,30 +369,152 @@ class WechatClaw:
 
     # ------------------------------------------------------------ 指令
 
+    def _cid_for(self, sender: str, acct: Dict[str, Any]) -> str:
+        return (acct.get("userSessions") or {}).get(sender) or ("wx_" + sender)
+
+    def _set_cid(self, sender: str, cid: str) -> None:
+        with self._lock:
+            a = _read()
+            us = a.get("userSessions") or {}
+            us[sender] = cid
+            a["userSessions"] = us
+            _write(a)
+
     def _command(self, base: str, token: str, sender: str, ctx: str,
                  text: str, acct: Dict[str, Any]) -> None:
         parts = text.split(None, 1)
         cmd = parts[0].lower()
         arg = parts[1].strip() if len(parts) > 1 else ""
-        if cmd == "/help":
-            self._reply(base, token, sender, ctx,
-                        "可用指令：\n/help 帮助\n/model 查看或切换模型，如 /model deepseek-chat\n"
-                        "/reset 清空当前上下文\n/status 查看当前模型")
+        say = lambda t: self._reply(base, token, sender, ctx, t)
+        cid = self._cid_for(sender, acct)
+        conv = store.get_conversation(cid)
+
+        if cmd in ("/help", "/?", "/h"):
+            say(
+                "可用指令：\n"
+                "【会话】\n"
+                "/new [标题] 新建会话并切换过去\n"
+                "/sessions 列出最近会话（带编号）\n"
+                "/use <编号|标题关键字|id前缀> 切换到指定会话\n"
+                "/rename <新标题> 重命名当前会话\n"
+                "/history [条数] 查看当前会话最近消息（默认 6 条）\n"
+                "/delete 删除当前会话（回到默认会话）\n"
+                "/reset 清空当前会话上下文（保留会话）\n"
+                "【模型】\n"
+                "/model 列出可用模型\n"
+                "/model <模型名> 切换模型（按微信账号记忆）\n"
+                "/status 当前模型 + 当前会话\n"
+                "【其它】\n"
+                "/whoami 查看我的微信用户 ID\n"
+                "/help 本帮助"
+            )
+        elif cmd == "/new":
+            nid = "wx_" + sender + "_" + secrets.token_hex(3)
+            title = arg or ("微信会话 " + time.strftime("%m-%d %H:%M"))
+            store.upsert_conversation({
+                "id": nid, "title": title, "messages": [], "source": "wechat",
+            })
+            self._set_cid(sender, nid)
+            say("已新建并切换到会话「%s」。之后的对话都进这个会话，发 /sessions 可切回。" % title)
+        elif cmd in ("/sessions", "/ls"):
+            items = [c for c in store.list_conversations()][:10]
+            if not items:
+                say("还没有任何会话，发 /new 或直接发消息即可开始。")
+                return
+            lines = []
+            for i, c in enumerate(items, 1):
+                mark = " ← 当前" if c.get("id") == cid else ""
+                src = {"wechat": "微信"}.get(c.get("source") or "", "本机")
+                n = len(c.get("messages") or [])
+                lines.append("%d. %s（%s · %d 条）%s" % (i, c.get("title") or "未命名", src, n, mark))
+            with self._lock:
+                a = _read()
+                ul = a.get("userLists") or {}
+                ul[sender] = [c.get("id") for c in items]
+                a["userLists"] = ul
+                _write(a)
+            say("最近会话（发 /use 编号 切换）：\n" + "\n".join(lines))
+        elif cmd in ("/use", "/switch", "/cd"):
+            if not arg:
+                say("用法：/use 编号（先发 /sessions 看编号）或 /use 标题关键字")
+                return
+            with self._lock:
+                a = _read()
+                listed = (a.get("userLists") or {}).get(sender) or []
+            target = None
+            if arg.isdigit():
+                idx = int(arg) - 1
+                if 0 <= idx < len(listed):
+                    target = store.get_conversation(listed[idx])
+            if target is None:
+                allc = store.list_conversations()
+                low = arg.lower()
+                for c in allc:
+                    if (c.get("id") or "").lower().startswith(low):
+                        target = c
+                        break
+                if target is None:
+                    for c in allc:
+                        if low in (c.get("title") or "").lower():
+                            target = c
+                            break
+            if target is None:
+                say("没找到会话「%s」，发 /sessions 看可选列表" % arg)
+                return
+            self._set_cid(sender, target["id"])
+            say("已切换到会话「%s」，之后的对话都进这里。" % (target.get("title") or target["id"]))
+        elif cmd == "/rename":
+            if not arg:
+                say("用法：/rename 新标题")
+                return
+            if conv is None:
+                say("当前还没有会话，先发一条消息或 /new。")
+                return
+            conv["title"] = arg[:60]
+            store.upsert_conversation(conv)
+            say("已重命名为「%s」" % conv["title"])
+        elif cmd == "/history":
+            if conv is None:
+                say("当前会话是空的。")
+                return
+            try:
+                n = max(1, min(20, int(arg))) if arg else 6
+            except ValueError:
+                n = 6
+            msgs = (conv.get("messages") or [])[-n:]
+            if not msgs:
+                say("当前会话还没有消息。")
+                return
+            lines = []
+            for m in msgs:
+                who = "你" if m.get("role") == "user" else "AI"
+                body = (m.get("text") or "").strip().replace("\n", " ")
+                if len(body) > 200:
+                    body = body[:200] + "…"
+                lines.append("%s：%s" % (who, body))
+            say("「%s」最近 %d 条：\n%s" % (conv.get("title") or "会话", len(msgs), "\n".join(lines)))
+        elif cmd in ("/delete", "/del"):
+            if conv is None:
+                say("当前没有可删除的会话。")
+                return
+            store.delete_conversation(cid)
+            self._set_cid(sender, "wx_" + sender)
+            say("已删除会话「%s」，已切回默认会话。" % (conv.get("title") or cid))
         elif cmd == "/reset":
-            cid = "wx_" + sender
-            store.upsert_conversation({"id": cid, "title": "微信 · " + sender[-8:],
-                                       "messages": [], "source": "wechat"})
-            self._reply(base, token, sender, ctx, "已清空上下文，可以重新开始聊了。")
-        elif cmd == "/status":
-            model = self._pick_model(sender, acct)
-            self._reply(base, token, sender, ctx,
-                        "当前模型：%s" % (model.get("id") if model else "（未配置）"))
-        elif cmd == "/model":
+            target_cid = cid
+            title = (conv.get("title") if conv else None) or ("微信 · " + sender[-8:])
+            store.upsert_conversation({
+                "id": target_cid, "title": title, "messages": [],
+                "source": (conv or {}).get("source") or "wechat",
+            })
+            say("已清空「%s」的上下文，可以重新开始聊了。" % title)
+        elif cmd in ("/model", "/models"):
             models = self.app.models()
             if not arg:
                 ids = [m.get("id") or "" for m in models][:30]
-                self._reply(base, token, sender, ctx,
-                            "可选模型：\n" + "\n".join("· " + i for i in ids))
+                cur = (self._pick_model(sender, acct) or {}).get("id") or ""
+                lines = [("· " + i + (" ← 当前" if i == cur else "")) for i in ids]
+                say("可选模型（发 /model 模型名 切换）：\n" + "\n".join(lines))
                 return
             hit = None
             low = arg.lower()
@@ -406,7 +528,7 @@ class WechatClaw:
                         hit = m
                         break
             if hit is None:
-                self._reply(base, token, sender, ctx, "没找到模型「%s」，发 /model 查看可选列表" % arg)
+                say("没找到模型「%s」，发 /model 查看可选列表" % arg)
                 return
             with self._lock:
                 a = _read()
@@ -414,9 +536,20 @@ class WechatClaw:
                 um[sender] = hit.get("id")
                 a["userModels"] = um
                 _write(a)
-            self._reply(base, token, sender, ctx, "已切换到 %s" % hit.get("id"))
+            say("已切换到模型 %s" % hit.get("id"))
+        elif cmd == "/status":
+            model = self._pick_model(sender, acct)
+            n = len((conv or {}).get("messages") or [])
+            say(
+                "模型：%s\n会话：%s（%d 条消息）\n微信账号：%s"
+                % ((model or {}).get("id") or "（未配置）",
+                   (conv or {}).get("title") or "（尚未开始）", n, sender)
+            )
+        elif cmd == "/whoami":
+            acct2 = _read()
+            say("你的微信用户 ID：%s\n绑定机器人：%s" % (sender, acct2.get("ilinkBotId") or "—"))
         else:
-            self._reply(base, token, sender, ctx, "未知指令，发 /help 查看可用指令")
+            say("未知指令 %s，发 /help 查看全部可用指令" % cmd)
 
     # ------------------------------------------------------------ 发送
 
