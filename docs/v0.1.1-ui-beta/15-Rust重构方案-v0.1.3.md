@@ -1,0 +1,40 @@
+# 15-Rust 重构方案（v0.1.3）
+
+## 目标（用户约束）
+
+- 用 Rust 重构：内核层 + 逻辑层
+- UI 界面不变：Flutter 渲染层原样保留（Flutter 的控件/动画/主题无法用 Rust 逐像素复刻，UI 不变=不让 Flutter UI 变）
+- 功能不减少：全部现有功能保留
+
+## 分层边界
+
+| 层 | 语言 | 策略 |
+|---|---|---|
+| Flutter UI（lib/ui，1079 文件） | Dart/Flutter | **不动**（保证 UI 100% 不变） |
+| 状态/业务逻辑（lib/state） | Dart → Rust | flutter_rust_bridge 逐模块迁移，UI 调用面不变 |
+| Android 原生 runtime（89 个 .kt） | Kotlin → Rust | Rust 实现 + JNI，保留对外 MethodChannel 契约 |
+| 沙盒内核/引擎宿主 | Kotlin → Rust | ✅ 本次完成（dsh-port-kernel crate） |
+| DSH 原版内核（Node） | Node | 不改（用户既有约束） |
+
+## 本次完成：阶段 1 — Rust 沙盒内核 `rust/dsh-port-kernel`
+
+- 1:1 对齐 Kotlin `sandbox` + `integration/engine-port` 行为：
+  - 错误码 DSH-E-4001..4015（含 retriable 集合）
+  - SandboxProtocol 常量、PortManifest canonical+sha256 校验（pinned digest 一致）
+  - CapabilityRegistry / Capabilities（固定能力 + net.host:* 通配校验）
+  - SandboxQuota（60s 窗口 120 次 / 日 2000 次，窗口与日重置语义）
+  - SandboxFsGuard（拒绝绝对路径/空/..溢出/NUL）
+  - SandboxAuditLog（jsonl 追加 + 超限裁剪最旧行）
+  - BinaryGuard（ELF 魔数扫描、.so 白名单）、ForbiddenApiGuard（proot/qemu/termux/dsh-go/dsh 拦截）
+  - LinuxCompatEngine（invoke 自检、stream 3 分片回显、配额消耗）
+  - EngineSessionRegistry（list/create/send 往返）
+  - EngineWebHost：axum 托管 `127.0.0.1:3080`，双鉴权（?token= / Bearer），
+    `/`、`/api/health`、`/api/session/list|create|send`、404、CORS:null；
+    `/api/remote.mux` WebSocket：`$events` → ready 帧；未知端点 → error(unsupported)+end
+- 自检：`cargo test` 17/17 通过；`cargo clippy --all-targets -- -D warnings` 0 警告；`cargo fmt --check` 通过
+- 自检中修过的错：is_known/DEFAULT_HOME 未导出、clippy manual_contains、div_ceil、fmt
+
+## 后续阶段（待续）
+
+1. 阶段 2：Android 原生层（RuntimeController/DshProcess/RuntimeInstaller 等）Rust 化 + JNI 桥
+2. 阶段 3：flutter_rust_bridge 接入 Rust 逻辑到 Flutter，保持 lib/ui 调用面
