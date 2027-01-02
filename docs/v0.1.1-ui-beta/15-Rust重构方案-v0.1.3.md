@@ -38,3 +38,16 @@
 
 1. 阶段 2：Android 原生层（RuntimeController/DshProcess/RuntimeInstaller 等）Rust 化 + JNI 桥
 2. 阶段 3：flutter_rust_bridge 接入 Rust 逻辑到 Flutter，保持 lib/ui 调用面
+
+## 阶段 2 首块：Android JNI 桥（✅ 已完成）
+
+- crate `rust/dsh-port-kernel-android`（cdylib，jni 0.21），交叉编译到 `aarch64-linux-android`
+- 导出 JNI（类 `io.github.ccch1mneyyy.dsh_app.runtime.RustPortKernel`）：
+  - `nativeStart(port, token) -> Int`（返回实际绑定端口，0 可自动分配）
+  - `nativeStop()`
+  - `nativeHealth() -> String`
+  - `nativeInvoke(method, params) -> String`（沙盒自检/流式回显配额链）
+  - `nativeVersion() -> String`
+- 产物：`libdsh_port_kernel_android.so`（AArch64、ELF64、856KB，5 个 JNI 符号已导出）
+- 构建脚本：`tools/build_rust_android.sh`（fmt + clippy -D warnings + test + NDK 交叉编译）
+- 自查修复：clippy `needless_borrow`（serde_error 传参）

@@ -1,0 +1,1 @@
+{"rustc":11835527281324007204,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[10896291466435320197,"build_script_build",false,12687731757115549794]],"local":[{"RerunIfChanged":{"output":"aarch64-linux-android/release/build/serde_json-b0ac82d11ba87b40/output","paths":["build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}

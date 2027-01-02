@@ -77,7 +77,7 @@ impl HostState {
         .to_string()
     }
 
-    fn health(&self) -> String {
+    pub fn health_json(&self) -> String {
         let started = self.started_at.load(Ordering::SeqCst);
         let uptime = if started == 0 {
             0
@@ -136,17 +136,14 @@ impl EngineWebHost {
     }
 
     pub fn router(self) -> Router {
-        let state = Arc::new(self.state);
-        Router::new()
-            .route("/api/remote.mux", any(mux_handler))
-            .fallback(any(http_handler))
-            .with_state(state)
+        router_for(Arc::new(self.state))
     }
 
     pub async fn start(self) -> SandboxResult<RunningHost> {
         let port = self.port;
         let host = self.host.clone();
-        let router = self.router();
+        let state = Arc::new(self.state);
+        let router = router_for(state.clone());
         let listener = tokio::net::TcpListener::bind((host.as_str(), port))
             .await
             .map_err(|error| {
@@ -167,6 +164,7 @@ impl EngineWebHost {
         });
         Ok(RunningHost {
             addr,
+            state,
             started_at: None,
             shutdown_tx: Some(shutdown_tx),
             task,
@@ -176,6 +174,7 @@ impl EngineWebHost {
 
 pub struct RunningHost {
     pub addr: SocketAddr,
+    pub state: Arc<HostState>,
     started_at: Option<u64>,
     shutdown_tx: Option<oneshot::Sender<()>>,
     task: tokio::task::JoinHandle<()>,
@@ -199,6 +198,13 @@ impl RunningHost {
     }
 }
 
+fn router_for(state: Arc<HostState>) -> Router {
+    Router::new()
+        .route("/api/remote.mux", any(mux_handler))
+        .fallback(any(http_handler))
+        .with_state(state)
+}
+
 async fn http_handler(
     State(state): State<Arc<HostState>>,
     method: Method,
@@ -220,7 +226,7 @@ async fn http_handler(
     };
     let status_and_body = match path {
         "/" | "" => (StatusCode::OK, state.launch_info()),
-        "/api/health" => (StatusCode::OK, state.health()),
+        "/api/health" => (StatusCode::OK, state.health_json()),
         "/api/session/list" => (StatusCode::OK, state.sessions.list_json()),
         "/api/session/create" => (StatusCode::OK, state.sessions.create_json(&payload)),
         "/api/session/send" => (StatusCode::OK, state.sessions.send_json(&payload)),
