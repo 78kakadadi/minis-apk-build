@@ -51,3 +51,13 @@
 - 产物：`libdsh_port_kernel_android.so`（AArch64、ELF64、856KB，5 个 JNI 符号已导出）
 - 构建脚本：`tools/build_rust_android.sh`（fmt + clippy -D warnings + test + NDK 交叉编译）
 - 自查修复：clippy `needless_borrow`（serde_error 传参）
+
+## 阶段 2 接入 APK 实测（✅ 已通过，Redroid Android 14）
+
+- 接入方式：`tools/inject_rust_kernel.py` 拷 `RustPortKernel.kt` + `libdsh_port_kernel_android.so` 进 jniLibs，并在 `RuntimePlugin.onAttachedToEngine` 打探针日志
+- **实测抓到的真 bug**：`UnsatisfiedLinkError` —— 包名 `dsh_app` 含下划线，JNI 符号必须转义为 `dsh_1app`（原导出 `dsh_app` 找不到）；已全部修正并重新导出验证
+- 修复后设备日志：
+  - `dsh-rust: kernel version=0.1.3`
+  - `dsh-rust: selftest={"echo":"","portName":"…移植版…","runtime":{"base":"alpine","dailyLimit":2000,"memoryCapBytes":536870912,"perWindowLimit":120,"storageCapBytes":1073741824},…}`
+  - `dsh-rust: host port=34113 health={"engine":"…","status":"ok","uptimeMs":0}`（Rust axum WebHost 在手机上真实启动并响应）
+- APK 内含 `lib/arm64-v8a/libdsh_port_kernel_android.so`（856 KB）

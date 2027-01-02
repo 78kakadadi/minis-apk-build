@@ -33,6 +33,9 @@ def main() -> int:
             "        runCatching {\n"
             "            android.util.Log.i(\"dsh-rust\", \"kernel version=\" + RustPortKernel.nativeVersion())\n"
             "            android.util.Log.i(\"dsh-rust\", \"selftest=\" + RustPortKernel.nativeInvoke(\"port.selftest\", \"{}\"))\n"
+            "            val probePort = RustPortKernel.nativeStart(0, \"dsh-rust-probe\")\n"
+            "            android.util.Log.i(\"dsh-rust\", \"host port=\" + probePort + \" health=\" + RustPortKernel.nativeHealth())\n"
+            "            RustPortKernel.nativeStop()\n"
             "        }.onFailure { android.util.Log.w(\"dsh-rust\", \"rust kernel unavailable\", it) }\n"
         )
         text = text.replace(marker, probe, 1)
