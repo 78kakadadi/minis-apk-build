@@ -63,6 +63,11 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VER" >/dev/null
           python3 -I runtime/tawcroot/build.py --ndk "$ANDROID_HOME/ndk/$NDK_VER"
           python3 -I runtime/root-pty/build.py --ndk "$ANDROID_HOME/ndk/$NDK_VER"
+      - name: Build Rust port kernel (JNI, aarch64)
+        run: |
+          rustup target add aarch64-linux-android
+          bash tools/build_rust_android.sh
+          python3 tools/inject_rust_kernel.py upstream/app/android "$PWD/rust/dsh-port-kernel-android/target/aarch64-linux-android/release/libdsh_port_kernel_android.so"
       - name: Fetch pub packages
         working-directory: upstream/app
         run: |

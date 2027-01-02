@@ -48,7 +48,7 @@ fn read_java_string(env: &mut JNIEnv, value: &JString) -> Option<String> {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel_nativeStart(
+pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_1app_runtime_RustPortKernel_nativeStart(
     mut env: JNIEnv,
     _class: JClass,
     port: jint,
@@ -76,7 +76,7 @@ pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel_nativeStop(
+pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_1app_runtime_RustPortKernel_nativeStop(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -87,7 +87,7 @@ pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel_nativeHealth(
+pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_1app_runtime_RustPortKernel_nativeHealth(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -99,7 +99,7 @@ pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel_nativeInvoke(
+pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_1app_runtime_RustPortKernel_nativeInvoke(
     mut env: JNIEnv,
     _class: JClass,
     method: JString,
@@ -128,7 +128,7 @@ pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_app_runtime_RustPortKernel_nativeVersion(
+pub extern "system" fn Java_io_github_ccch1mneyyy_dsh_1app_runtime_RustPortKernel_nativeVersion(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
