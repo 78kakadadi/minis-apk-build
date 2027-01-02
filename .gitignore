@@ -11,3 +11,5 @@ captures/
 .externalNativeBuild/
 .cxx/
 artifacts/
+
+rust/*/target/
